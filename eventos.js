@@ -184,9 +184,28 @@ on('otroBus', id => {
   ev().cotizaciones.push(c); cambio('Agregó otro bus de ' + c.empresa);
 });
 
-vistas.cotizaciones = e => (e.cotizaciones.length ? btn('Modo presentación', 'presentar') : '') + e.cotizaciones.map(c => `<div class="card">
+// Orden de las cotizaciones: solo para el administrador; no cambia la presentación
+const ORDENES = { barato: 'Más baratas', caro: 'Más caras', campo: 'Mejor precio por campo', campos: 'Más campos', llegada: 'Como las anoté' };
+const porCampoDe = c => (c.capacidad ? c.precio / c.capacidad : Infinity);
+const comparar = { barato: (a, b) => (a.precio || Infinity) - (b.precio || Infinity), caro: (a, b) => b.precio - a.precio,
+  campo: (a, b) => (porCampoDe(a) || Infinity) - (porCampoDe(b) || Infinity), campos: (a, b) => b.capacidad - a.capacidad, llegada: () => 0 };
+on('orden', o => { vista.orden = o; render(); });
+function ordenadas(e) {
+  // las descartadas siempre al final
+  return [...e.cotizaciones].sort((a, b) => (a.estado === 'descartada') - (b.estado === 'descartada') || comparar[vista.orden || 'barato'](a, b));
+}
+function barraOrden(e) {
+  if (e.cotizaciones.length < 2) return '';
+  const validas = e.cotizaciones.filter(c => c.estado !== 'descartada' && c.precio > 0);
+  const barata = [...validas].sort(comparar.barato)[0], rinde = validas.filter(c => c.capacidad).sort(comparar.campo)[0];
+  return `${barata ? `<div class="card">Más barata: <b>${esc(barata.empresa)}</b> · ${col(barata.precio)}${rinde ? `<br>Mejor por campo: <b>${esc(rinde.empresa)}</b> · ${col(porCampoDe(rinde))}` : ''}</div>` : ''}
+  <label>Ordenar por<select id="orden">${Object.entries(ORDENES).map(([k, t]) => `<option value="${k}" ${k === (vista.orden || 'barato') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+}
+app.addEventListener('change', s => { if (s.target.id === 'orden') acciones.orden(s.target.value); });
+
+vistas.cotizaciones = e => (e.cotizaciones.length ? btn('Modo presentación', 'presentar') : '') + barraOrden(e) + ordenadas(e).map(c => `<div class="card">
   <div class="fila"><b>${esc(c.empresa)}</b><span class="${c.estado === 'pactada' ? 'ok' : c.estado === 'descartada' ? 'falta' : 'sub'}">${esc(c.estado)}</span></div>
-  ${esc(c.marca)} · ${c.capacidad} pasajeros · ${col(c.precio)}<br>${esc(c.contacto)} ${esc(c.tel)}${c.fechaPacto ? `<div class="sub">Pactada el ${esc(c.fechaPacto)}</div>` : ''}
+  ${esc(c.marca)} · ${c.capacidad} pasajeros · ${col(c.precio)}${c.capacidad && c.precio ? `<div class="sub">${col(porCampoDe(c))} por campo</div>` : '<br>'}${esc(c.contacto)} ${esc(c.tel)}${c.fechaPacto ? `<div class="sub">Pactada el ${esc(c.fechaPacto)}</div>` : ''}
   ${c.estado === 'pactada' ? btn('Quitar pactada', 'estado', c.id + '|cotizada', 'sec') : btn('Marcar como pactada', 'estado', c.id + '|pactada') + (c.estado === 'descartada' ? btn('Recuperar', 'estado', c.id + '|cotizada', 'sec') : btn('Descartar', 'estado', c.id + '|descartada', 'sec'))}
   ${btn('Editar', 'cot', c.id, 'sec')}${btn('Otro bus de esta empresa', 'otroBus', c.id, 'sec')}</div>`).join('') + btn('+ Cotización', 'nuevaCot');
 
