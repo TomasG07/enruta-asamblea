@@ -1,18 +1,18 @@
 *{box-sizing:border-box}
-/* Paletas: se eligen en Ajustes */
+/* Paletas sin degradados: se eligen en Ajustes */
 :root{color-scheme:dark;--texto:#f1f5f9;--tenue:#94a3b8;--fondo:#0b1120;--card:#131c2e;--linea:#24324a;--campo:#0e1626;--boton:#1b2740;--botonTexto:#cbd9f5;--barraNav:#0b1120ee;--brillo:#10234a;--brillo2:#0a2a33;--acento:#60a5fa;--acento2:#2dd4bf;--anillo:#5eead4;--b1:#2563eb;--b2:#0e7490;--c1:#1e4fb8;--c2:#0f1f45;--r1:#0f766e;--r2:#0a2a2f;--o1:#475569;--o2:#1a2233}
 :root[data-tema=bosque]{--fondo:#0a120e;--card:#121d17;--linea:#243529;--campo:#0d1712;--boton:#1a2a20;--botonTexto:#cfe8d8;--barraNav:#0a120eee;--brillo:#12351f;--brillo2:#2a2a10;--acento:#4ade80;--acento2:#d9c36a;--anillo:#d9c36a;--b1:#15803d;--b2:#4d7c0f;--c1:#166534;--c2:#0c2416;--r1:#55651f;--r2:#1d230c;--o1:#7c5a2b;--o2:#2a1d0c;--tenue:#9db3a5}
 :root[data-tema=vino]{--fondo:#130b0e;--card:#1f1318;--linea:#3a242c;--campo:#180e12;--boton:#2c1b22;--botonTexto:#f3d9de;--barraNav:#130b0eee;--brillo:#3d1220;--brillo2:#33230c;--acento:#f08ca0;--acento2:#e8b96b;--anillo:#e8b96b;--b1:#9f1d3f;--b2:#b45335;--c1:#8c1c38;--c2:#2e0a14;--r1:#8a5a14;--r2:#2b1b06;--o1:#5b3a5e;--o2:#1f1022;--tenue:#bda0a7}
 :root[data-tema=grafito]{--fondo:#0e0f11;--card:#17191d;--linea:#2b2f36;--campo:#121316;--boton:#22252b;--botonTexto:#e2e5ea;--barraNav:#0e0f11ee;--brillo:#1b1e24;--brillo2:#201a12;--acento:#f5a524;--acento2:#fcd34d;--anillo:#f5a524;--b1:#b45309;--b2:#a16207;--c1:#30343d;--c2:#15171b;--r1:#4a3a1c;--r2:#1c160b;--o1:#2f3d42;--o2:#12191b;--tenue:#9ca3af}
 html{background:var(--fondo)}
-body{margin:0;background:radial-gradient(90% 50% at 10% 0,var(--brillo) 0,transparent 70%),radial-gradient(80% 40% at 100% 20%,var(--brillo2) 0,transparent 70%),var(--fondo);background-attachment:fixed;min-height:100vh;color:var(--texto);font:16px/1.45 system-ui,sans-serif}
+body{margin:0;background:var(--fondo);min-height:100vh;color:var(--texto);font:16px/1.45 system-ui,sans-serif}
 main{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));animation:entra .25s ease}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 h1{margin:6px 0 14px;font-size:28px;letter-spacing:-.5px}h2{font-size:19px;margin:22px 0 8px}
-.marca{font-weight:900;font-size:30px;letter-spacing:-1px;background:linear-gradient(90deg,var(--acento),var(--acento2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.marca{font-weight:900;font-size:30px;letter-spacing:-1px;color:var(--acento);display:inline-block}
 .sub{color:var(--tenue);font-size:14px}a{color:var(--acento2)}
 .card{background:var(--card);border:1px solid var(--linea);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 10px 24px #0005}
-button,.btn{display:block;width:100%;min-height:50px;margin:8px 0;padding:10px 14px;border:1px solid transparent;border-radius:16px;background:linear-gradient(120deg,var(--b1),var(--b2));color:#fff;font:700 16px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:transform .1s}
+button,.btn{display:block;width:100%;min-height:50px;margin:8px 0;padding:10px 14px;border:1px solid transparent;border-radius:16px;background:var(--b1);color:#fff;font:700 16px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:transform .1s}
 button:active,.btn:active{transform:scale(.97)}
 .sec{background:var(--boton);border-color:var(--linea);color:var(--botonTexto)}
 .fila{display:flex;justify-content:space-between;gap:10px;align-items:center}.fila button{width:auto;margin:0}
@@ -22,9 +22,8 @@ nav button{flex:1;max-width:100px;min-width:0;min-height:52px;margin:0;padding:4
 nav button i{display:block;font-style:normal;font-size:21px;line-height:1.3}
 nav button.activo{background:var(--boton);color:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:6px 0}.chips button{width:auto;flex:none;min-height:38px;margin:0;padding:6px 14px;border-radius:30px;font-size:14px}
-.evento{position:relative;overflow:hidden;border-radius:26px;padding:18px;margin:14px 0;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 14px 30px #0007;border:1px solid #ffffff1f}
-.evento.regional{background:linear-gradient(135deg,var(--r1),var(--r2))}.evento.otro{background:linear-gradient(135deg,var(--o1),var(--o2))}
-.evento::after{content:"";position:absolute;width:180px;height:180px;right:-60px;top:-70px;border-radius:50%;background:#ffffff14;pointer-events:none}
+.evento{position:relative;overflow:hidden;border-radius:26px;padding:18px;margin:14px 0;background:var(--c1);box-shadow:0 14px 30px #0007;border:1px solid #ffffff1f}
+.evento.regional{background:var(--r1)}.evento.otro{background:var(--o1)}
 .evento h3{margin:10px 0 4px;font-size:25px;line-height:1.15;letter-spacing:-.5px;overflow-wrap:anywhere}
 .evento .sub{color:#d5dcff}.evento button{position:relative;z-index:1}
 .evento button:not(.sec){background:#fff;color:var(--c2)}.evento .sec{background:#ffffff1a;border-color:#ffffff30;color:#fff}
@@ -40,7 +39,7 @@ input[type=checkbox]{display:inline;width:20px;min-height:20px;margin:0 6px 0 0;
 .ok{color:#4ade80;font-weight:700}.parcial{color:#fbbf24;font-weight:700}.falta{color:#fb7185;font-weight:700}
 .carrusel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}.carrusel>*{flex:0 0 100%;scroll-snap-align:center}
 .carrusel img{width:100%;height:230px;object-fit:cover;border-radius:16px}
-.barra{height:9px;background:#ffffff1f;border-radius:9px;margin:10px 0 6px;overflow:hidden}.barra div{height:9px;background:linear-gradient(90deg,var(--acento),var(--acento2));border-radius:9px}
+.barra{height:9px;background:#ffffff1f;border-radius:9px;margin:10px 0 6px;overflow:hidden}.barra div{height:9px;background:var(--acento);border-radius:9px}
 button small{display:block;font-weight:400;font-size:13px;margin-top:2px}
 button.mini{display:inline-block;width:auto;min-height:36px;margin:4px 0 4px 8px;padding:4px 10px;font-size:13px;background:var(--boton);border-color:var(--linea);color:var(--botonTexto)}
 .tachado{text-decoration:line-through;opacity:.55}
