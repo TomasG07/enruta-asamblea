@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fc;color:#0f2a52;font:16px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 48px}
+h1{margin:4px 0 12px;font-size:28px}h2{font-size:19px;margin:22px 0 8px}
+.marca{color:#1d5bd6;font-weight:800;font-size:18px}.sub{color:#52627a;font-size:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:10px 0}
+.oscura{background:#0f2a52;color:#fff}.oscura .sub{color:#b9cdf5}
+button,.btn{display:block;width:100%;min-height:48px;margin:8px 0;padding:10px 14px;border:2px solid #1d5bd6;border-radius:14px;background:#1d5bd6;color:#fff;font:700 16px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.sec{background:#fff;color:#1d5bd6}
+.fila{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.fila button{width:auto;margin:0}
+nav{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+nav button{width:auto;flex:none;min-height:44px;margin:0;font-size:14px}
+label{display:block;margin:10px 0;font-size:14px;color:#52627a}
+input,select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px;border:1px solid #c5d3ee;border-radius:12px;font:16px system-ui,sans-serif;color:#0f2a52;background:#fff}
+input[type=checkbox]{display:inline;width:20px;min-height:20px;margin:0 6px 0 0;vertical-align:middle}
+.ok{color:#17693a;font-weight:700}.parcial{color:#8a5300;font-weight:700}.falta{color:#a32121;font-weight:700}
+.carrusel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}
+.carrusel>*{flex:0 0 100%;scroll-snap-align:center}
+.carrusel img{width:100%;height:230px;object-fit:cover;border-radius:14px}
