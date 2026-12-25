@@ -53,6 +53,9 @@ function estadoDe(e, h) {
   return abonado(h) ? ['Parcial', 'parcial'] : ['Pendiente', 'falta'];
 }
 
+const TIPOS_EV = { circuito: 'Asamblea de circuito', regional: 'Asamblea regional', otro: 'Otro evento' };
+const tipoDe = e => (e.tipo === 'otro' && e.tipoOtro ? e.tipoOtro : TIPOS_EV[e.tipo] || TIPOS_EV.circuito);
+const titulo = e => `${tipoDe(e)}: ${e.nombre}`;
 const llamar = t => (t ? `<a href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">Llamar</a>` : '');
 // Días que faltan para el primer día del evento
 function cuenta(e) {
@@ -99,6 +102,7 @@ function normalizar(d) {
   for (const e of d.eventos) {
     for (const k of ['apoyo', 'pasaje', 'promoPaga', 'promoLleva']) e[k] = n(e[k]);
     e.dias = Math.min(10, n(e.dias) || 1);
+    if (!TIPOS_EV[e.tipo]) e.tipo = 'circuito';
     e.cotizaciones ||= []; e.hermanos ||= []; e.paradas ||= []; e.asistencia ||= {}; e.entregas ||= [];
     e.agenda ||= [{ salida: e.salida || '', regreso: e.regreso || '' }];
     for (const c of e.cotizaciones) { c.estado ||= c.pactada ? 'pactada' : 'cotizada'; c.fotos ||= []; c.adelantos ||= []; c.capacidad = n(c.capacidad); c.precio = n(c.precio); for (const a of c.adelantos) a.monto = n(a.monto); }

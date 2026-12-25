@@ -54,7 +54,8 @@ on('abono', id => {
 const textoEstado = (e, h) => { const d = debe(e, h); return `Total ${col(total(e, h))}, abonado ${col(neto(h))}, ${d > 0 ? 'pendiente ' + col(d) : d < 0 ? 'saldo a favor ' + col(-d) : 'pagado completo'}.`; };
 function recibo(e, h, a) {
   app.innerHTML = `<div class="card"><h2>Abono registrado</h2>${esc(h.nombre)}<br>${col(a.monto)} por ${esc(a.metodo)}<br>${esc(textoEstado(e, h))}</div>
-  ${enlaceWa('Enviar recibo por WhatsApp', h.tel, `Hola ${h.nombre}. Recibimos ${col(a.monto)} (${a.metodo}, ${a.fecha}) para ${e.nombre}. ${textoEstado(e, h)}`, '')}${btn('Listo', 'volver', '', 'sec')}`;
+  ${enlaceWa('Enviar recibo por WhatsApp', h.tel, `Hola ${h.nombre}. Recibimos ${col(a.monto)} (${a.metodo}, ${a.fecha}) para ${titulo(e)}. ${textoEstado(e, h)}`, '')}${btn('Listo', 'volver', '', 'sec')}`;
+  if (debe(e, h) <= 0) confeti();
   scrollTo(0, 0);
 }
 on('anular', arg => {
@@ -79,7 +80,7 @@ on('anularMov', arg => {
 const TIPOS = { traslado: 'Trasladado', devuelto: 'Devuelto', donacion: 'Donación', gastos: 'Caja de gastos locales' };
 on('saldo', id => {
   const e = ev(), h = herm(id), favor = -debe(e, h);
-  const destinos = db.eventos.filter(x => x !== e).map(x => [x.id, x.nombre]);
+  const destinos = db.eventos.filter(x => x !== e).map(x => [x.id, titulo(x)]);
   form('Saldo a favor de ' + h.nombre, [
     ['tipo', 'Qué decidió', 'select', 'devuelto', [['devuelto', 'Devolverlo'], ['traslado', 'Trasladar a otra asamblea'], ['donacion', 'Donación'], ['gastos', 'Caja de gastos locales']]],
     ['monto', 'Monto (₡)', 'number', favor], ['metodo', 'Si se devuelve', 'select', 'SINPE', [['SINPE', 'SINPE'], ['Efectivo', 'Efectivo']]],
@@ -138,8 +139,8 @@ vistas.hermanos = e => {
     <div class="sub">${esc(parada?.nombre || 'Sin parada')}${e.porDia && e.dias > 1 ? ` · cubre ${total(e, h) ? Math.min(h.dias.length, Math.floor(neto(h) / (total(e, h) / h.dias.length))) : 0} de ${h.dias.length} días` : ''}${gratis(e, h.campos) ? ` · ${gratis(e, h.campos)} campo(s) gratis` : ''}${h.nota ? '<br>Nota: ' + esc(h.nota) : ''}</div>
     ${h.abonos.map(a => `<div class="sub ${a.anulado ? 'tachado' : ''}">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} · ${esc(a.recibio)} ${a.foto ? btn('Comprobante', 'foto', a.foto, 'mini') : ''}${!modo && !a.anulado ? btn('Anular', 'anular', h.id + '|' + a.id, 'mini') : ''}</div>`).join('')}
     ${h.movs.filter(m => !m.anulado).map(m => `<div class="sub">${esc(m.fecha)} ${TIPOS[m.tipo] || ''} ${col(m.monto)} ${esc(m.metodo || m.destino)} ${modo ? '' : btn('Anular', 'anularMov', h.id + '|' + m.id, 'mini')}</div>`).join('')}
-    ${h.cancelado ? '' : btn('+ Abono', 'abono', h.id)}
-    ${d > 0 ? enlaceWa('Recordar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${e.nombre}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}`) : ''}
+    ${h.cancelado ? '' : btn('+ Abono', 'abono', h.id)}${h.cancelado || h.espera ? '' : btn('🎫 Pase de abordar', 'pase', h.id, 'sec')}
+    ${d > 0 ? enlaceWa('Recordar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${titulo(e)}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}`) : ''}
     ${d < 0 && !modo ? btn('Saldo a favor', 'saldo', h.id, 'sec') : ''}
     ${h.espera ? btn('Dar campo', 'darCupo', h.id, 'sec') : ''}
     ${btn('Editar', 'hermano', h.id, 'sec')}

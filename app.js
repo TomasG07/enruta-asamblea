@@ -5,7 +5,9 @@ on('volver', () => render());
 on('tab', t => { vista.tab = t; render(); });
 on('pantalla', p => { vista.pantalla = p; vista.ev = null; render(); scrollTo(0, 0); });
 
-const TABS = { resumen: 'Resumen', cotizaciones: 'Cotizaciones', hermanos: 'Pagos', caja: 'Caja', paradas: 'Paradas', asistencia: 'Asistencia' };
+const TABS = { resumen: ['🏠', 'Resumen'], cotizaciones: ['🚌', 'Cotizaciones'], hermanos: ['💳', 'Pagos'], caja: ['💰', 'Caja'], paradas: ['🗺️', 'Paradas'], asistencia: ['✅', 'Asistencia'] };
+const menuAbajo = (items, a, activo) => `<nav>${items.map(([k, i, t]) => btn(`<i aria-hidden="true">${i}</i>${t}`, a, k, k === activo ? 'activo' : '')).join('')}</nav>`;
+on('filtro', t => { vista.filtro = t; render(); });
 function filtrar() {
   const q = vista.buscar.toLowerCase();
   app.querySelectorAll('.persona').forEach(c => { c.hidden = !c.dataset.n.includes(q); });
@@ -17,21 +19,27 @@ function render() {
   if (e) {
     const tabs = modo ? ['asistencia', 'hermanos', 'caja', 'paradas'] : Object.keys(TABS);
     if (!tabs.includes(vista.tab)) vista.tab = tabs[0];
-    app.innerHTML = `${modo ? `<div class="sub">Modo encargado · ${esc(modo.nombre)}</div>` : btn('‹ Mis eventos', 'inicio', '', 'sec')}<h1>${esc(e.nombre)}</h1>
-    <nav>${tabs.map(t => btn(TABS[t], 'tab', t, t === vista.tab ? '' : 'sec')).join('')}</nav>${vistas[vista.tab](e)}
-    ${modo ? btn('Salir del modo encargado', 'salirModo', '', 'sec') : vista.tab === 'resumen' ? btn('Modo encargado', 'modoEncargado', '', 'sec') : ''}`;
+    app.innerHTML = `${modo ? `<div class="sub">Modo encargado · ${esc(modo.nombre)}</div>` : btn('‹ Mis eventos', 'inicio', '', 'sec')}
+    ${vista.tab === 'resumen' ? '' : `<div class="sub">${esc(tipoDe(e))}</div><h1>${esc(e.nombre)}</h1>`}${vistas[vista.tab](e)}
+    ${modo ? btn('Salir del modo encargado', 'salirModo', '', 'sec') : vista.tab === 'resumen' ? btn('Modo encargado', 'modoEncargado', '', 'sec') : ''}
+    ${menuAbajo(tabs.map(t => [t, ...TABS[t]]), 'tab', vista.tab)}`;
     filtrar();
     montarRecorrido();
     return;
   }
-  const menu = `<nav>${[['eventos', 'Eventos'], ['transportistas', 'Transportes'], ['ajustes', 'Ajustes']].map(([k, t]) => btn(t, 'pantalla', k, k === vista.pantalla ? '' : 'sec')).join('')}</nav>`;
-  const cabeza = `<div class="marca">EnRuta</div><div class="sub">Transporte para asambleas</div>${menu}`;
-  if (vista.pantalla !== 'eventos') { app.innerHTML = cabeza + vistas[vista.pantalla](); return; }
+  const menu = menuAbajo([['eventos', '📅', 'Eventos'], ['transportistas', '🚌', 'Transportes'], ['ajustes', '⚙️', 'Ajustes']], 'pantalla', vista.pantalla);
+  const cabeza = `<div class="marca">EnRuta</div><div class="sub">Transporte para asambleas</div>`;
+  if (vista.pantalla !== 'eventos') { app.innerHTML = cabeza + vistas[vista.pantalla]() + menu; return; }
   const viejo = !db.ajustes.respaldo || (new Date(hoy()) - new Date(db.ajustes.respaldo)) / 864e5 > 7;
-  app.innerHTML = `${cabeza}<h1>Mis eventos</h1>
-  ${db.eventos.length && viejo ? `<div class="card parcial">Guardá un respaldo en archivo.${btn('Guardar respaldo', 'exportar', '', 'sec')}</div>` : ''}
-  ${db.eventos.map(x => `<div class="card"><b>${esc(x.nombre)}</b><div class="sub"><b>${cuenta(x)}</b> · ${esc(x.lugar)} · ${esc(fechaDia(x, 1))}${pactadas(x).length ? ` · ${camposDe(x)} de ${capacidad(x)} campos` : ' · cotizando'}</div>${btn('Abrir', 'abrir', x.id)}${btn('Duplicar', 'duplicar', x.id, 'sec')}</div>`).join('')}
-  ${btn('+ Nuevo evento', 'nuevo')}`;
+  // Primero los que vienen, del más cercano al más lejano; luego los pasados
+  const pasado = x => cuenta(x) === 'Ya pasó';
+  const lista = db.eventos.filter(x => !vista.filtro || x.tipo === vista.filtro)
+    .sort((a, b) => pasado(a) - pasado(b) || (pasado(a) ? b.fecha.localeCompare(a.fecha) : a.fecha.localeCompare(b.fecha)));
+  app.innerHTML = `${cabeza}
+  ${db.eventos.length > 1 ? `<div class="chips">${[['', 'Todos'], ['circuito', 'Circuito'], ['regional', 'Regional'], ['otro', 'Otros']].map(([k, t]) => btn(t, 'filtro', k, k === (vista.filtro || '') ? '' : 'sec')).join('')}</div>` : ''}
+  ${lista.map(x => tarjeta(x, `${btn('Abrir', 'abrir', x.id)}${btn('Duplicar', 'duplicar', x.id, 'sec')}`)).join('') || `<div class="card">${db.eventos.length ? 'No hay eventos de ese tipo.' : '🚌 Creá tu primera asamblea para empezar.'}</div>`}
+  ${btn('+ Nuevo evento', 'nuevo')}
+  ${db.eventos.length && viejo ? `<div class="card parcial">Guardá un respaldo en archivo.${btn('Guardar respaldo', 'exportar', '', 'sec')}</div>` : ''}${menu}`;
 }
 
 app.addEventListener('click', s => {

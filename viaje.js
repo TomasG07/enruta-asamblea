@@ -60,7 +60,7 @@ on('avisos', () => {
   app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Aviso de viaje</h1><div class="sub">Tocá cada nombre para abrir WhatsApp con el mensaje listo.</div>${activos(e).map(h => {
     const p = e.paradas.find(x => x.id === h.parada), c = pactadas(e).find(c => c.id === h.bus) || pactadas(e)[0];
     const dias = h.dias.map(d => `${fechaDia(e, d)}: salida ${e.agenda[d - 1]?.salida || 'por confirmar'}, regreso ${e.agenda[d - 1]?.regreso || 'por confirmar'}`).join('. ');
-    const msg = `Hola ${h.nombre}. ${e.nombre}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : db.ajustes.encargado ? ' Encargado: ' + db.ajustes.encargado + '.' : ''}`;
+    const msg = `Hola ${h.nombre}. ${titulo(e)}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : db.ajustes.encargado ? ' Encargado: ' + db.ajustes.encargado + '.' : ''}`;
     return enlaceWa(esc(h.nombre), h.tel, msg);
   }).join('')}`;
   scrollTo(0, 0);
@@ -75,7 +75,7 @@ const botonImprimir = () => btn('‹ Volver', 'volver', '', 'sec noimp') + btn('
 on('imprimir', () => window.print());
 on('informeFinal', () => {
   const e = ev(), c = caja(e), f = falta(e);
-  app.innerHTML = `${botonImprimir()}<h1>Informe final</h1><div>${esc(e.nombre)} · ${esc(e.lugar)} · ${esc(fechaDia(e, 1))}</div>
+  app.innerHTML = `${botonImprimir()}<h1>Informe final</h1><div>${esc(titulo(e))} · ${esc(e.lugar)} · ${esc(fechaDia(e, 1))}</div>
   <h2>Transporte</h2>${tabla(['Concepto', 'Monto'], [['Costo del transporte', col(costo(e))], ['Apoyo de contabilidad', col(e.apoyo)], ['Aportes de hermanos', col(cobrado(e))], [f > 0 ? 'Faltante' : 'Sobrante', col(Math.abs(f))]])}
   <h2>Pagos al transportista</h2>${tabla(['Empresa', 'Precio', 'Pagado', 'Resta'], pactadas(e).map(q => [q.empresa, col(q.precio), col(adelantado(q)), col(q.precio - adelantado(q))]))}
   <h2>Caja</h2>${tabla(['Concepto', 'Monto'], [['SINPE', col(c.sinpe)], ['Efectivo', col(c.efectivo)], ['Recibido por traslado', col(c.traslado)], ['Devuelto', col(c.devuelto)], ['Trasladado', col(c.trasladado)]])}
@@ -85,7 +85,7 @@ on('informeFinal', () => {
 });
 on('listaImprimir', () => {
   const e = ev(), grupos = [...e.paradas, { id: '', nombre: 'Sin parada asignada' }];
-  app.innerHTML = `${botonImprimir()}<h1>${esc(e.nombre)}</h1>${grupos.map(p => {
+  app.innerHTML = `${botonImprimir()}<h1>${esc(titulo(e))}</h1>${grupos.map(p => {
     const l = activos(e).filter(h => (p.id ? h.parada === p.id : !e.paradas.some(x => x.id === h.parada)));
     return l.length ? `<h2>${esc(p.nombre)} ${esc(p.hora)}</h2>${tabla(['✓', 'Nombre', 'Campos', 'Teléfono', 'Debe', 'Notas'], l.map(h => ['☐', h.nombre + (h.nombres ? ': ' + h.nombres : ''), h.campos, h.tel, col(Math.max(0, debe(e, h))), h.nota]))}` : '';
   }).join('')}`;
