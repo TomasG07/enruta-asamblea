@@ -56,6 +56,10 @@ function estadoDe(e, h) {
 const TIPOS_EV = { circuito: 'Asamblea de circuito', regional: 'Asamblea regional', otro: 'Otro evento' };
 const tipoDe = e => (e.tipo === 'otro' && e.tipoOtro ? e.tipoOtro : TIPOS_EV[e.tipo] || TIPOS_EV.circuito);
 const titulo = e => `${tipoDe(e)}: ${e.nombre}`;
+const PALETAS = { oceano: 'Océano', bosque: 'Bosque', vino: 'Vino', grafito: 'Grafito' };
+const temaActual = () => (PALETAS[db?.ajustes.tema] ? db.ajustes.tema : 'oceano');
+const aplicarTema = () => { document.documentElement.dataset.tema = temaActual(); };
+on('tema', t => { db.ajustes.tema = t; cambio(); });
 const llamar = t => (t ? `<a href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">Llamar</a>` : '');
 // Días que faltan para el primer día del evento
 function cuenta(e) {

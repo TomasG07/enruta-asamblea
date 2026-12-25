@@ -45,34 +45,31 @@ app.addEventListener('change', s => { if (s.target.id === 'apartar') { apartarPa
 
 // Imagen tipo boleto para mandar por WhatsApp
 function dibujarPase(e, h) {
-  const lienzo = document.createElement('canvas'); lienzo.width = 900; lienzo.height = 1750;
+  const lienzo = document.createElement('canvas'); lienzo.width = 900; lienzo.height = 1400;
   const x = lienzo.getContext('2d');
   const fondo = x.createLinearGradient(0, 0, 900, 1400);
-  const tonos = { circuito: ['#4c3bd1', '#12153a'], regional: ['#0e7c86', '#08202f'], otro: ['#b04a1f', '#2c0d22'] }[e.tipo];
+  const css = getComputedStyle(document.documentElement), letra = e.tipo === 'regional' ? 'r' : e.tipo === 'otro' ? 'o' : 'c';
+  const tonos = [1, 2].map(n => css.getPropertyValue(`--${letra}${n}`).trim());
   fondo.addColorStop(0, tonos[0]); fondo.addColorStop(1, tonos[1]);
-  x.fillStyle = fondo; x.fillRect(0, 0, 900, 1750);
+  x.fillStyle = fondo; x.fillRect(0, 0, 900, 1400);
   const texto = (t, y, px, color = '#fff', peso = 700) => {
     x.fillStyle = color;
     do x.font = `${peso} ${px}px system-ui,sans-serif`; while (x.measureText(t).width > 780 && --px > 18);
     x.fillText(t, 60, y);
   };
   const parada = e.paradas.find(p => p.id === h.parada), bus = pactadas(e).find(c => c.id === h.bus) || (pactadas(e).length === 1 ? pactadas(e)[0] : null);
-  texto('EnRuta · PASE DE ABORDAR', 100, 34, '#c7d2fe');
-  texto(tipoDe(e).toUpperCase(), 190, 34, '#a5f3fc');
+  texto('EnRuta · PASE DE ABORDAR', 100, 34, '#ffffffb0');
+  texto(tipoDe(e).toUpperCase(), 190, 34, '#ffffffb0');
   texto(e.nombre, 275, 72, '#fff', 900);
-  texto(`${fechaDia(e, 1)}${e.lugar ? ' · ' + e.lugar : ''}`, 340, 36, '#dbe2ff', 400);
+  texto(`${fechaDia(e, 1)}${e.lugar ? ' · ' + e.lugar : ''}`, 340, 36, '#ffffffb0', 400);
   x.strokeStyle = '#ffffff70'; x.lineWidth = 4; x.setLineDash([16, 14]); x.beginPath(); x.moveTo(40, 400); x.lineTo(860, 400); x.stroke();
   const debePlata = debe(e, h);
   [['PASAJERO', h.nombre], ['CAMPOS', String(h.campos)], ['PARADA', parada ? `${parada.nombre}${parada.hora ? ' · ' + parada.hora : ''}` : 'Por confirmar'],
     ['SALIDA', e.agenda[0]?.salida || 'Por confirmar'], ['BUS', bus ? `${bus.empresa}${bus.placa ? ' · placa ' + bus.placa : ''}` : 'Por confirmar'],
     ['PAGO', debePlata > 0 ? 'Pendiente ' + col(debePlata) : 'Al día']].forEach(([k, v], i) => {
-    texto(k, 480 + i * 140, 28, '#a5b4fc'); texto(v, 535 + i * 140, 48);
+    texto(k, 480 + i * 140, 28, '#ffffffb0'); texto(v, 535 + i * 140, 48);
   });
-  const qr = qrcode(0, 'M'); qr.addData(`enruta:${e.id}:${h.id}`); qr.make();
-  const lado = 340, n = qr.getModuleCount(), m = lado / (n + 8), izq = (900 - lado) / 2, arriba = 1310;
-  x.fillStyle = '#fff'; x.fillRect(izq, arriba, lado, lado); x.fillStyle = '#000';
-  for (let f = 0; f < n; f++) for (let k = 0; k < n; k++) if (qr.isDark(f, k)) x.fillRect(izq + (k + 4) * m, arriba + (f + 4) * m, Math.ceil(m), Math.ceil(m));
-  texto('¡Buen viaje! Mostrá este código al subir.', 1710, 32, '#c7d2fe', 400);
+  texto('¡Buen viaje! Presentá este pase al subir.', 1350, 32, '#ffffffb0', 400);
   return lienzo;
 }
 let pase = null;

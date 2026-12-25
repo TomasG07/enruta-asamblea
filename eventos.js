@@ -11,6 +11,7 @@ function formEvento(e) {
     ['fecha', 'Primer día', 'date', e?.fecha || hoy()],
     ['dias', 'Cantidad de días', 'number', dias],
     ['', 'Precio', 'titulo'],
+    ['asientos', 'Usar asientos numerados', 'select', e?.asientos ? '1' : '0', [['0', 'No'], ['1', 'Sí']]],
     ['porDia', 'El pasaje se cobra', 'select', e?.porDia ? '1' : '0', [['0', 'Una vez por todo el evento'], ['1', 'Por día']]],
     ['apoyo', 'Apoyo de contabilidad (₡)', 'number', e?.apoyo || 0],
     ['pasaje', 'Pasaje pactado (₡). En 0 se calcula solo', 'number', e?.pasaje || 0],
@@ -30,6 +31,7 @@ function formEvento(e) {
     for (const k of ['tipo', 'tipoOtro', 'nombre', 'lugar', 'fecha', 'limite']) x[k] = txt(f, k);
     x.dias = Math.min(10, Math.max(1, num(f, 'dias')));
     x.porDia = f.get('porDia') === '1';
+    x.asientos = f.get('asientos') === '1';
     x.apoyo = num(f, 'apoyo'); x.pasaje = num(f, 'pasaje');
     x.promoPaga = paga; x.promoLleva = lleva;
     x.agenda = Array.from({ length: x.dias }, (_, i) => (f.has('salida' + i) ? { salida: txt(f, 'salida' + i), regreso: txt(f, 'regreso' + i) } : x.agenda[i] || { salida: '', regreso: '' }));
@@ -90,7 +92,7 @@ vistas.resumen = e => {
     Pagado al transportista ${col(adelantado(c))} · <b>resta ${col(c.precio - adelantado(c))}</b>
     ${c.limitePago ? `<div class="${hoy() > c.limitePago && adelantado(c) < c.precio ? 'falta' : 'sub'}">Fecha límite: ${esc(c.limitePago)}</div>` : ''}
     ${(c.adelantos || []).map(a => `<div class="sub">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} ${a.foto ? btn('Ver comprobante', 'foto', a.foto, 'mini') : ''}</div>`).join('')}
-    ${btn('💺 Ver asientos', 'asientos', c.id)}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
+    ${e.asientos ? btn('💺 Ver asientos', 'asientos', c.id) : ''}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
   <div class="card">${Array.from({ length: e.dias }, (_, i) => `<b>${esc(fechaDia(e, i + 1))}</b><br>Salida: ${esc(e.agenda[i]?.salida)}<br>Regreso: ${esc(e.agenda[i]?.regreso)}`).join('<br>')}</div>
   ${btn('Aviso de viaje por WhatsApp', 'avisos', '', 'sec')}${btn('Informes, lista para imprimir y Excel', 'informes')}
   ${btn('Editar evento', 'editar', '', 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;

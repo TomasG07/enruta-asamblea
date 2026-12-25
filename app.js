@@ -13,6 +13,7 @@ function filtrar() {
   app.querySelectorAll('.persona').forEach(c => { c.hidden = !c.dataset.n.includes(q); });
 }
 function render() {
+  aplicarTema();
   if (modo && !db.eventos.some(e => e.id === modo.ev)) { modo = null; localStorage.removeItem('enruta-modo'); }
   if (modo) vista.ev = modo.ev;
   const e = ev();

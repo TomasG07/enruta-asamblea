@@ -1,55 +1,5 @@
-// QR, clima, cifras y cobro uno por uno
+// Modo viaje, clima, cifras y cobro uno por uno
 
-// ---- Escanear el QR del pase ----
-function marcarPase(texto) {
-  const e = ev(), [app_, evId, hid] = String(texto).split(':');
-  if (app_ !== 'enruta') return 'Ese código no es un pase de EnRuta.';
-  if (evId !== e.id) return 'Ese pase es de otro evento.';
-  const h = e.hermanos.find(h => h.id === hid);
-  if (!h || h.cancelado || h.espera) return 'Esa familia no tiene campo en este viaje.';
-  if (!h.dias.includes(vista.dia)) return `${h.nombre} no está apuntado para este día.`;
-  if (modo?.bus && h.bus && h.bus !== modo.bus) return `${h.nombre} va en otro bus.`;
-  const a = (e.asistencia[`${vista.dia}-${vista.sentido}`] ||= {});
-  const ya = a[hid] >= h.campos;
-  if (!ya) { a[hid] = h.campos; guardar(); }
-  return `${ya ? 'Ya estaba marcado' : '✅ A bordo'}: ${h.nombre} (${h.campos})${debe(e, h) > 0 ? ' · debe ' + col(debe(e, h)) : ''}`;
-}
-on('escanear', async () => {
-  app.innerHTML = `${btn('‹ Volver a la lista', 'volver', '', 'sec')}<h1>Escanear pase</h1><div class="sub">${esc(fechaDia(ev(), vista.dia))} · ${vista.sentido}. Apuntá al código QR. Marca a toda la familia.</div>
-  <video id="camara" playsinline muted></video><div class="card" id="leido">Esperando un pase…</div>
-  <label>Si la cámara no abre, tomá una foto del QR<input id="fotoQr" type="file" accept="image/*"></label>`;
-  scrollTo(0, 0);
-  const video = document.getElementById('camara'), salida = document.getElementById('leido');
-  const lienzo = document.createElement('canvas'), x = lienzo.getContext('2d', { willReadFrequently: true });
-  const leer = (fuente, w, h) => {
-    const k = Math.min(1, 800 / Math.max(w, h));
-    lienzo.width = w * k; lienzo.height = h * k;
-    x.drawImage(fuente, 0, 0, lienzo.width, lienzo.height);
-    return jsQR(x.getImageData(0, 0, lienzo.width, lienzo.height).data, lienzo.width, lienzo.height)?.data;
-  };
-  const anunciar = t => { salida.textContent = marcarPase(t); navigator.vibrate?.(120); };
-  document.getElementById('fotoQr').onchange = async s => {
-    const file = s.target.files[0]; if (!file) return;
-    const img = await createImageBitmap(file), t = leer(img, img.width, img.height);
-    if (t) anunciar(t); else salida.textContent = 'No encontré un QR en la foto.';
-    s.target.value = '';
-  };
-  let flujo;
-  try {
-    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    video.srcObject = flujo; await video.play();
-  } catch { flujo?.getTracks().forEach(t => t.stop()); video.remove(); salida.textContent = 'No se pudo abrir la cámara. Usá la opción de foto.'; return; }
-  let ultimo = '', cuando = 0;
-  const ciclo = () => {
-    if (!video.isConnected) return flujo.getTracks().forEach(t => t.stop()); // apaga la cámara al salir
-    if (video.videoWidth) {
-      const t = leer(video, video.videoWidth, video.videoHeight);
-      if (t && (t !== ultimo || Date.now() - cuando > 4000)) { ultimo = t; cuando = Date.now(); anunciar(t); }
-    }
-    setTimeout(ciclo, 250);
-  };
-  ciclo();
-});
 on('modoViaje', () => { vista.viaje = !vista.viaje; vista.tab = 'asistencia'; render(); scrollTo(0, 0); });
 
 // ---- Clima del día (Open-Meteo, gratis y sin clave) ----
