@@ -97,10 +97,10 @@ vistas.resumen = e => {
     Pagado al transportista ${col(adelantado(c))} · <b>resta ${col(c.precio - adelantado(c))}</b>
     ${c.limitePago ? `<div class="${hoy() > c.limitePago && adelantado(c) < c.precio ? 'falta' : 'sub'}">Fecha límite: ${esc(c.limitePago)}</div>` : ''}
     ${(c.adelantos || []).map(a => `<div class="sub">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} ${a.foto ? btn('Ver comprobante', 'foto', a.foto, 'mini') : ''}</div>`).join('')}
-    ${e.asientos ? btn('Ver asientos', 'asientos', c.id) : ''}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
+    ${e.asientos ? btn('Ver asientos', 'asientos', c.id) : ''}${btn('Acuerdo (PDF o WhatsApp)', 'acuerdo', c.id, 'sec')}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
   <div class="card">${Array.from({ length: e.dias }, (_, i) => `<b>${esc(fechaDia(e, i + 1))}</b><br>Salida: ${esc(e.agenda[i]?.salida)}<br>Regreso: ${esc(e.agenda[i]?.regreso)}`).join('<br>')}</div>
   ${btn('Aviso de viaje por WhatsApp', 'avisos', '', 'sec')}${btn('Informes, lista para imprimir y Excel', 'informes')}
-  ${btn('Editar evento', 'editar', '', 'sec')}${btn('Duplicar evento', 'duplicar', e.id, 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;
+  ${btn('Recordatorios al calendario', 'recordatorios', '', 'sec')}${btn('Editar evento', 'editar', '', 'sec')}${btn('Duplicar evento', 'duplicar', e.id, 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;
 };
 on('marcar', k => {
   const e = ev();

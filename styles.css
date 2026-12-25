@@ -57,3 +57,6 @@ summary{cursor:pointer;min-height:32px}.item{display:block;text-align:left;margi
 .evento .datos{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#8c1c38}
 .evento .datos span{display:flex;flex-direction:column;color:#3a0b18}.evento .datos small{font-size:11px;text-transform:uppercase;color:#6e4a52}.evento .datos b{font-size:18px;white-space:nowrap}
 nav button i svg{display:inline-block;vertical-align:middle}nav button.activo{color:var(--acento)}
+.firma{margin-top:48px;border-top:1px solid var(--texto);padding-top:4px;font-size:13px}
+.card p{overflow-wrap:anywhere;white-space:pre-line}
+@media print{html,body{background:#fff}}

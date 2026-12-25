@@ -49,7 +49,7 @@ function cobro() {
   const h = deben[turno];
   app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<div class="sub">${turno + 1} de ${deben.length} · faltan ${col(suma(deben, x => debe(e, x)))}</div>
   <div class="card"><h1>${esc(h.nombre)}</h1><div class="falta">Debe ${col(debe(e, h))}</div><div class="sub">${esc(textoEstado(e, h))}</div></div>
-  ${enlaceWa('Cobrar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${titulo(e)}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}`, '')}
+  ${enlaceWa('Cobrar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${titulo(e)}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}${textoSinpe(e, h)}`, '')}
   ${btn('+ Abono', 'abono', h.id, 'sec')}${btn('Siguiente ›', 'cobrarSig', '', 'sec')}`;
   scrollTo(0, 0);
 }

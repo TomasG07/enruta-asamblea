@@ -111,6 +111,7 @@ async function cambio(texto, evento) { if (texto) registrar(texto, evento); awai
 function normalizar(d) {
   d ||= {};
   d.eventos ||= []; d.transportistas ||= []; d.historial ||= []; d.ajustes ||= { pin: '' };
+  if (!d.familias) { d.familias = []; for (const e of d.eventos) for (const h of e.hermanos || []) alDirectorio(d, h); }
   const n = v => Math.max(0, Number(v) || 0);
   for (const e of d.eventos) {
     for (const k of ['apoyo', 'pasaje', 'promoPaga', 'promoLleva']) e[k] = n(e[k]);

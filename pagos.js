@@ -29,6 +29,7 @@ function formHermano(h) {
     x.preferencial = f.get('preferencial') === '1';
     Object.assign(x, { campos, bus, espera, dias: van, descuento: modo ? x.descuento || 0 : num(f, 'descuento') });
     if (!h) e.hermanos.push(x);
+    alDirectorio(db, x);
     registrar(`${h ? 'Editó' : 'Apuntó'} a ${x.nombre} (${x.campos} campo/s${espera ? ', en espera' : ''})`);
   });
 }
@@ -143,12 +144,12 @@ vistas.hermanos = e => {
     ${h.abonos.map(a => `<div class="sub ${a.anulado ? 'tachado' : ''}">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} · ${esc(a.recibio)} ${a.foto ? btn('Comprobante', 'foto', a.foto, 'mini') : ''}${!modo && !a.anulado ? btn('Anular', 'anular', h.id + '|' + a.id, 'mini') : ''}</div>`).join('')}
     ${h.movs.filter(m => !m.anulado).map(m => `<div class="sub">${esc(m.fecha)} ${TIPOS[m.tipo] || ''} ${col(m.monto)} ${esc(m.metodo || m.destino)} ${modo ? '' : btn('Anular', 'anularMov', h.id + '|' + m.id, 'mini')}</div>`).join('')}
     ${h.cancelado ? '' : btn('+ Abono', 'abono', h.id)}${h.cancelado || h.espera ? '' : btn('Pase de abordar', 'pase', h.id, 'sec')}
-    ${d > 0 ? enlaceWa('Recordar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${titulo(e)}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}`) : ''}
+    ${d > 0 ? enlaceWa('Recordar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${titulo(e)}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}${textoSinpe(e, h)}`) : ''}
     ${d < 0 && !modo ? btn('Saldo a favor', 'saldo', h.id, 'sec') : ''}
     ${h.espera ? btn('Dar campo', 'darCupo', h.id, 'sec') : ''}
     ${btn('Editar', 'hermano', h.id, 'sec')}
     ${modo ? '' : h.cancelado ? btn('Reactivar', 'reactivar', h.id, 'sec') : btn('Cancelar viaje', 'cancelar', h.id, 'sec') + (h.abonos.length ? '' : btn('Borrar', 'borrarHermano', h.id, 'sec'))}</div>`;
-  }).join('') + btn('+ Hermano o familia', 'hermano');
+  }).join('') + btn('+ Hermano o familia', 'hermano') + (!modo && db.familias.length ? btn('Agregar del directorio', 'directorio', '', 'sec') : '');
 };
 
 // Caja: cuánto entró y quién tiene efectivo

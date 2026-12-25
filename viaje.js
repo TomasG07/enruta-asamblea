@@ -151,6 +151,7 @@ on('excel', () => {
 vistas.ajustes = () => `<h1>Ajustes</h1><div class="card">Admin: ${esc(db.ajustes.nombre || 'sin nombre')}<br>Encargado por defecto: ${esc(db.ajustes.encargado || 'sin nombre')}${btn('Editar nombres y PIN', 'ajustes', '', 'sec')}</div>
   <h2>Respaldo</h2><div class="sub">Los datos están solo en este equipo. La app guarda copias automáticas, pero si se pierde el teléfono solo sirve el respaldo en archivo.${db.ajustes.respaldo ? ' Último: ' + esc(db.ajustes.respaldo) : ''}</div>
   ${btn('Guardar respaldo en archivo', 'exportar')}${btn('Restaurar desde archivo', 'importar', '', 'sec')}${btn('Copias automáticas', 'copias', '', 'sec')}
+  <h2>Cobros y familias</h2>${btn(db.ajustes.sinpe ? 'SINPE: ' + esc(db.ajustes.sinpe) : 'Poner número de SINPE', 'sinpe', '', 'sec')}${btn('Directorio de familias', 'familias', '', 'sec')}
   <h2>Historial de cambios</h2>${btn('Ver historial', 'historial', '', 'sec')}`;
 on('ajustes', () => form('Nombres y PIN', [
   ['nombre', 'Tu nombre (admin)', 'text', db.ajustes.nombre], ['encargado', 'Encargado por defecto (si el evento no tiene uno)', 'text', db.ajustes.encargado],
