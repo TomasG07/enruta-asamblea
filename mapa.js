@@ -36,6 +36,16 @@ function montarRecorrido() {
     }).catch(() => {});
 }
 
+// Busca en Costa Rica; si un servicio falla se intenta con el otro
+async function lugares(q) {
+  const pedir = async url => { const r = await fetch(url); if (!r.ok) throw 0; return r.json(); };
+  try {
+    const f = await pedir(`https://photon.komoot.io/api/?limit=4&bbox=-86,8,-82.5,11.3&q=${encodeURIComponent(q)}`);
+    if (f.features.length) return f.features.map(({ properties: p, geometry: g }) => ({ lat: g.coordinates[1], lon: g.coordinates[0], display_name: [...new Set([p.name, p.street, p.city, p.county, p.state].filter(Boolean))].join(', ') }));
+  } catch {}
+  return pedir(`https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=cr&accept-language=es&q=${encodeURIComponent(q)}`);
+}
+
 // Pantalla para marcar el punto de una parada o del destino
 on('ubicar', id => {
   const e = ev(), esDestino = id === 'destino';
@@ -62,7 +72,7 @@ on('ubicar', id => {
     if (!q) return;
     out.textContent = 'Buscando…';
     try {
-      const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=cr&accept-language=es&q=${encodeURIComponent(q)}`)).json();
+      const r = await lugares(q);
       out.innerHTML = r.length ? '' : 'No encontré ese lugar. Tocá el mapa directamente.';
       for (const x of r) {
         const b = document.createElement('button');
