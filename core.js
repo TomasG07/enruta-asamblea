@@ -68,6 +68,7 @@ const ICONOS = {
   lista: '<path d="M4 7l2 2 3-3M4 16l2 2 3-3M13 8h7M13 17h7"/>',
 };
 const icono = (n, t = 22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[n]}</svg>`;
+const encargadoDe = e => e.encargado || db.ajustes.encargado || '';
 const llamar = t => (t ? `<a href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">Llamar</a>` : '');
 // Días que faltan para el primer día del evento
 function cuenta(e) {

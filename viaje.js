@@ -68,7 +68,7 @@ on('avisos', () => {
   app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Aviso de viaje</h1><div class="sub">Tocá cada nombre para abrir WhatsApp con el mensaje listo.</div>${activos(e).map(h => {
     const p = e.paradas.find(x => x.id === h.parada), c = pactadas(e).find(c => c.id === h.bus) || pactadas(e)[0];
     const dias = h.dias.map(d => `${fechaDia(e, d)}: salida ${e.agenda[d - 1]?.salida || 'por confirmar'}, regreso ${e.agenda[d - 1]?.regreso || 'por confirmar'}`).join('. ');
-    const msg = `Hola ${h.nombre}. ${titulo(e)}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : db.ajustes.encargado ? ' Encargado: ' + db.ajustes.encargado + '.' : ''}`;
+    const msg = `Hola ${h.nombre}. ${titulo(e)}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : encargadoDe(e) ? ' Encargado: ' + encargadoDe(e) + (e.telEncargado ? ', ' + e.telEncargado : '') + '.' : ''}`;
     return enlaceWa(esc(h.nombre), h.tel, msg);
   }).join('')}`;
   scrollTo(0, 0);
@@ -148,12 +148,12 @@ on('excel', () => {
 });
 
 // ---- Ajustes, respaldo y modo encargado ----
-vistas.ajustes = () => `<h1>Ajustes</h1><div class="card">Admin: ${esc(db.ajustes.nombre || 'sin nombre')}<br>Encargado de transporte: ${esc(db.ajustes.encargado || 'sin nombre')}${btn('Editar nombres y PIN', 'ajustes', '', 'sec')}</div>
+vistas.ajustes = () => `<h1>Ajustes</h1><div class="card">Admin: ${esc(db.ajustes.nombre || 'sin nombre')}<br>Encargado por defecto: ${esc(db.ajustes.encargado || 'sin nombre')}${btn('Editar nombres y PIN', 'ajustes', '', 'sec')}</div>
   <h2>Respaldo</h2><div class="sub">Los datos están solo en este equipo. La app guarda copias automáticas, pero si se pierde el teléfono solo sirve el respaldo en archivo.${db.ajustes.respaldo ? ' Último: ' + esc(db.ajustes.respaldo) : ''}</div>
   ${btn('Guardar respaldo en archivo', 'exportar')}${btn('Restaurar desde archivo', 'importar', '', 'sec')}${btn('Copias automáticas', 'copias', '', 'sec')}
   <h2>Historial de cambios</h2>${btn('Ver historial', 'historial', '', 'sec')}`;
 on('ajustes', () => form('Nombres y PIN', [
-  ['nombre', 'Tu nombre (admin)', 'text', db.ajustes.nombre], ['encargado', 'Encargado de transporte', 'text', db.ajustes.encargado],
+  ['nombre', 'Tu nombre (admin)', 'text', db.ajustes.nombre], ['encargado', 'Encargado por defecto (si el evento no tiene uno)', 'text', db.ajustes.encargado],
   ['pin', 'PIN para salir del modo encargado', 'tel', db.ajustes.pin],
 ], f => { for (const k of ['nombre', 'encargado', 'pin']) db.ajustes[k] = txt(f, k); }));
 on('historial', () => {
@@ -185,7 +185,7 @@ on('modoEncargado', () => {
   const e = ev(), buses = pactadas(e);
   if (!db.ajustes.pin) return alert('Primero poné un PIN en Ajustes.');
   form('Modo encargado', [
-    ['nombre', 'Nombre del encargado', 'text', db.ajustes.encargado],
+    ['nombre', 'Nombre del encargado', 'text', encargadoDe(ev())],
     ['bus', 'Bus', 'select', '', [['', 'Todos'], ...buses.map((c, i) => [c.id, `Bus ${i + 1}: ${c.empresa}`])]],
   ], f => {
     if (!txt(f, 'nombre')) return aviso('Falta el nombre');

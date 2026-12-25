@@ -8,6 +8,8 @@ function formEvento(e) {
     ['tipoOtro', 'Si es otro, ¿cuál?', 'text', e?.tipoOtro],
     ['nombre', 'Título o tema (ej. Seamos valientes)', 'text', e?.nombre],
     ['lugar', 'Lugar', 'text', e?.lugar],
+    ['encargado', 'Encargado de transporte de este evento', 'text', e ? e.encargado : ''],
+    ['telEncargado', 'Teléfono del encargado', 'tel', e?.telEncargado],
     ['fecha', 'Primer día', 'date', e?.fecha || hoy()],
     ['dias', 'Cantidad de días', 'number', dias],
     ['', 'Precio', 'titulo'],
@@ -28,7 +30,7 @@ function formEvento(e) {
     const paga = num(f, 'promoPaga'), lleva = num(f, 'promoLleva');
     if ((paga || lleva) && !(paga > 0 && lleva > paga)) return aviso('En la promoción, "lleva" debe ser mayor que "paga"');
     const x = e || { id: uid(), cotizaciones: [], hermanos: [], paradas: [], asistencia: {}, entregas: [], agenda: [] };
-    for (const k of ['tipo', 'tipoOtro', 'nombre', 'lugar', 'fecha', 'limite']) x[k] = txt(f, k);
+    for (const k of ['tipo', 'tipoOtro', 'encargado', 'telEncargado', 'nombre', 'lugar', 'fecha', 'limite']) x[k] = txt(f, k);
     x.dias = Math.min(10, Math.max(1, num(f, 'dias')));
     x.porDia = f.get('porDia') === '1';
     x.asientos = f.get('asientos') === '1';
@@ -78,7 +80,7 @@ vistas.resumen = e => {
   const perdido = suma(activos(e), h => gratis(e, h.campos) * (e.porDia ? h.dias.length : 1) * pasaje(e) + (h.descuento || 0));
   const libres = capacidad(e) - camposDe(e);
   const lista = pendientes(e), hechas = lista.filter(t => t[1]).length;
-  return `${tarjeta(e)}<div class="card" id="clima" hidden></div>${btn('Modo viaje', 'modoViaje')}
+  return `${tarjeta(e)}<div class="card">Encargado: <b>${esc(encargadoDe(e) || 'sin asignar')}</b> ${esc(e.telEncargado)} ${llamar(e.telEncargado)}</div><div class="card" id="clima" hidden></div>${btn('Modo viaje', 'modoViaje')}
   <details class="card" data-d="pendientes" ${vista.abierto ? 'open' : ''}><summary><b>Pendientes: ${hechas} de ${lista.length}</b></summary>
   ${lista.map(([t, ok, k]) => (k && !modo ? btn(`${ok ? '✅' : '⬜'} ${esc(t)}`, 'marcar', k, 'item') : `<div class="item">${ok ? '✅' : '⬜'} ${esc(t)}</div>`)).join('')}
   ${btn('+ Pendiente propio', 'tarea', '', 'sec')}</details>
