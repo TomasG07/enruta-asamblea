@@ -5,15 +5,14 @@ on('volver', () => render());
 on('tab', t => { vista.tab = t; render(); });
 on('pantalla', p => { vista.pantalla = p; vista.ev = null; render(); scrollTo(0, 0); });
 
-const TABS = { resumen: ['🏠', 'Resumen'], cotizaciones: ['🚌', 'Cotizaciones'], hermanos: ['💳', 'Pagos'], caja: ['💰', 'Caja'], paradas: ['🗺️', 'Paradas'], asistencia: ['✅', 'Asistencia'] };
-const menuAbajo = (items, a, activo) => `<nav>${items.map(([k, i, t]) => btn(`<i aria-hidden="true">${i}</i>${t}`, a, k, k === activo ? 'activo' : '')).join('')}</nav>`;
+const TABS = { resumen: ['casa', 'Resumen'], cotizaciones: ['bus', 'Cotizaciones'], hermanos: ['pagos', 'Pagos'], caja: ['caja', 'Caja'], paradas: ['paradas', 'Paradas'], asistencia: ['lista', 'Asistencia'] };
+const menuAbajo = (items, a, activo) => `<nav>${items.map(([k, i, t]) => btn(`<i>${icono(i)}</i>${t}`, a, k, k === activo ? 'activo' : '')).join('')}</nav>`;
 on('filtro', t => { vista.filtro = t; render(); });
 function filtrar() {
   const q = vista.buscar.toLowerCase();
   app.querySelectorAll('.persona').forEach(c => { c.hidden = !c.dataset.n.includes(q); });
 }
 function render() {
-  aplicarTema();
   if (modo && !db.eventos.some(e => e.id === modo.ev)) { modo = null; localStorage.removeItem('enruta-modo'); }
   if (modo) vista.ev = modo.ev;
   const e = ev();
@@ -29,7 +28,7 @@ function render() {
     montarClima();
     return;
   }
-  const menu = menuAbajo([['eventos', '📅', 'Eventos'], ['transportistas', '🚌', 'Transportes'], ['cifras', '📊', 'Cifras'], ['ajustes', '⚙️', 'Ajustes']], 'pantalla', vista.pantalla);
+  const menu = menuAbajo([['eventos', 'eventos', 'Eventos'], ['transportistas', 'bus', 'Transportes'], ['cifras', 'cifras', 'Cifras'], ['ajustes', 'ajustes', 'Ajustes']], 'pantalla', vista.pantalla);
   const cabeza = `<div class="marca">EnRuta</div><div class="sub">Transporte para asambleas</div>`;
   if (vista.pantalla !== 'eventos') { app.innerHTML = cabeza + vistas[vista.pantalla]() + menu; return; }
   const viejo = !db.ajustes.respaldo || (new Date(hoy()) - new Date(db.ajustes.respaldo)) / 864e5 > 7;
@@ -39,7 +38,8 @@ function render() {
     .sort((a, b) => pasado(a) - pasado(b) || (pasado(a) ? b.fecha.localeCompare(a.fecha) : a.fecha.localeCompare(b.fecha)));
   app.innerHTML = `${cabeza}
   ${db.eventos.length > 1 ? `<div class="chips">${[['', 'Todos'], ['circuito', 'Circuito'], ['regional', 'Regional'], ['otro', 'Otros']].map(([k, t]) => btn(t, 'filtro', k, k === (vista.filtro || '') ? '' : 'sec')).join('')}</div>` : ''}
-  ${lista.map(x => tarjeta(x, `${btn('Abrir', 'abrir', x.id)}${btn('Duplicar', 'duplicar', x.id, 'sec')}`)).join('') || `<div class="card">${db.eventos.length ? 'No hay eventos de ese tipo.' : '🚌 Creá tu primera asamblea para empezar.'}</div>`}
+  ${db.eventos.length ? '<h1>Tus viajes</h1>' : ''}
+  ${lista.map(x => tarjeta(x, true)).join('') || `<div class="card">${db.eventos.length ? 'No hay eventos de ese tipo.' : 'Creá tu primera asamblea para empezar.'}</div>`}
   ${btn('+ Nuevo evento', 'nuevo')}
   ${db.eventos.length && viejo ? `<div class="card parcial">Guardá un respaldo en archivo.${btn('Guardar respaldo', 'exportar', '', 'sec')}</div>` : ''}${menu}`;
 }

@@ -43,7 +43,7 @@ vistas.asistencia = e => {
   const chip = (t, ac, v, activo) => btn(t, ac, v, activo ? '' : 'sec');
   const horario = e.agenda[vista.dia - 1] || {};
   const faltan = van.filter(h => marcados(h) < h.campos);
-  const acciones_ = btn(vista.viaje ? 'Salir del modo viaje' : '🚌 Modo viaje', 'modoViaje', '', 'sec');
+  const acciones_ = btn(vista.viaje ? 'Salir del modo viaje' : 'Modo viaje', 'modoViaje', '', 'sec');
   if (vista.viaje) {
     return `<div class="viaje"><div class="card"><div class="sub">${esc(fechaDia(e, vista.dia))} · ${vista.sentido} · parada ${p ? vista.parada + 1 : 0} de ${lista.length}</div><h2>${esc(p?.nombre || 'Sin paradas')} ${esc(p?.hora)}</h2>
     <b>${suma(van, marcados)} de ${suma(van, h => h.campos)} a bordo</b><div class="barra"><div style="width:${suma(van, marcados) / (suma(van, h => h.campos) || 1) * 100}%"></div></div></div>
@@ -148,7 +148,7 @@ on('excel', () => {
 });
 
 // ---- Ajustes, respaldo y modo encargado ----
-vistas.ajustes = () => `<h1>Ajustes</h1><h2>Colores</h2><div class="dos">${Object.entries(PALETAS).map(([k, t]) => btn(t, 'tema', k, k === temaActual() ? '' : 'sec')).join('')}</div><div class="card">Admin: ${esc(db.ajustes.nombre || 'sin nombre')}<br>Encargado de transporte: ${esc(db.ajustes.encargado || 'sin nombre')}${btn('Editar nombres y PIN', 'ajustes', '', 'sec')}</div>
+vistas.ajustes = () => `<h1>Ajustes</h1><div class="card">Admin: ${esc(db.ajustes.nombre || 'sin nombre')}<br>Encargado de transporte: ${esc(db.ajustes.encargado || 'sin nombre')}${btn('Editar nombres y PIN', 'ajustes', '', 'sec')}</div>
   <h2>Respaldo</h2><div class="sub">Los datos están solo en este equipo. La app guarda copias automáticas, pero si se pierde el teléfono solo sirve el respaldo en archivo.${db.ajustes.respaldo ? ' Último: ' + esc(db.ajustes.respaldo) : ''}</div>
   ${btn('Guardar respaldo en archivo', 'exportar')}${btn('Restaurar desde archivo', 'importar', '', 'sec')}${btn('Copias automáticas', 'copias', '', 'sec')}
   <h2>Historial de cambios</h2>${btn('Ver historial', 'historial', '', 'sec')}`;

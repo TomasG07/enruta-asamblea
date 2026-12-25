@@ -132,7 +132,7 @@ on('borrarHermano', id => {
 vistas.hermanos = e => {
   const lista = e.hermanos.filter(h => !modo || !modo.bus || h.bus === modo.bus);
   return (pasaje(e) ? '' : '<div class="card parcial">Pactá una cotización o escribí el pasaje en el evento para calcular saldos.</div>') +
-  (pasaje(e) ? btn('💬 Cobrar uno por uno', 'cobrar', '', 'sec') : '') +
+  (pasaje(e) ? btn('Cobrar uno por uno', 'cobrar', '', 'sec') : '') +
   `<input id="buscar" type="search" placeholder="Buscar por nombre" value="${esc(vista.buscar)}">` +
   lista.map(h => {
     const d = debe(e, h), [estado, clase] = estadoDe(e, h), tarde = atrasados(e).includes(h);
@@ -142,7 +142,7 @@ vistas.hermanos = e => {
     <div class="sub">${esc(parada?.nombre || 'Sin parada')}${e.porDia && e.dias > 1 ? ` · cubre ${total(e, h) ? Math.min(h.dias.length, Math.floor(neto(h) / (total(e, h) / h.dias.length))) : 0} de ${h.dias.length} días` : ''}${gratis(e, h.campos) ? ` · ${gratis(e, h.campos)} campo(s) gratis` : ''}${h.nota ? '<br>Nota: ' + esc(h.nota) : ''}</div>
     ${h.abonos.map(a => `<div class="sub ${a.anulado ? 'tachado' : ''}">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} · ${esc(a.recibio)} ${a.foto ? btn('Comprobante', 'foto', a.foto, 'mini') : ''}${!modo && !a.anulado ? btn('Anular', 'anular', h.id + '|' + a.id, 'mini') : ''}</div>`).join('')}
     ${h.movs.filter(m => !m.anulado).map(m => `<div class="sub">${esc(m.fecha)} ${TIPOS[m.tipo] || ''} ${col(m.monto)} ${esc(m.metodo || m.destino)} ${modo ? '' : btn('Anular', 'anularMov', h.id + '|' + m.id, 'mini')}</div>`).join('')}
-    ${h.cancelado ? '' : btn('+ Abono', 'abono', h.id)}${h.cancelado || h.espera ? '' : btn('🎫 Pase de abordar', 'pase', h.id, 'sec')}
+    ${h.cancelado ? '' : btn('+ Abono', 'abono', h.id)}${h.cancelado || h.espera ? '' : btn('Pase de abordar', 'pase', h.id, 'sec')}
     ${d > 0 ? enlaceWa('Recordar por WhatsApp', h.tel, `Hola ${h.nombre}, un recordatorio de ${titulo(e)}. ${textoEstado(e, h)}${e.limite ? ' Fecha límite: ' + e.limite + '.' : ''}`) : ''}
     ${d < 0 && !modo ? btn('Saldo a favor', 'saldo', h.id, 'sec') : ''}
     ${h.espera ? btn('Dar campo', 'darCupo', h.id, 'sec') : ''}

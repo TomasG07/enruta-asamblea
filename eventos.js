@@ -50,7 +50,7 @@ on('duplicar', id => {
   c.cotizaciones.forEach(q => { const n = uid(); ids[q.id] = n; Object.assign(q, { id: n, estado: 'cotizada', adelantos: [], chofer: '', telChofer: '', emergencia: '', placa: '', fechaPacto: '' }); });
   c.hermanos = c.hermanos.filter(h => !h.cancelado);
   c.hermanos.forEach(h => Object.assign(h, { id: uid(), abonos: [], movs: [], descuento: 0, espera: false, bus: ids[h.bus] || '' }));
-  db.eventos.push(c); cambio('Duplicó el evento ' + o.nombre, c);
+  db.eventos.push(c); vista.ev = null; vista.pantalla = 'eventos'; scrollTo(0, 0); cambio('Duplicó el evento ' + o.nombre, c);
 });
 on('borrarEvento', () => {
   const e = ev();
@@ -59,14 +59,17 @@ on('borrarEvento', () => {
   db.eventos = db.eventos.filter(x => x !== e); vista.ev = null; cambio('Borró el evento ' + e.nombre, e);
 });
 
-// Tarjeta del evento; en el inicio lleva botones
-function tarjeta(e, botones = '') {
+// Tarjeta tipo boleto; en el inicio toda la tarjeta abre el evento
+function tarjeta(e, abre = false) {
   const c = costo(e), pct = c ? Math.min(100, Math.max(0, Math.round(100 * (c - falta(e)) / c))) : 0;
-  return `<article class="evento ${e.tipo}"><div class="fila"><span class="chip">${esc(tipoDe(e))}</span><span class="cuenta">${cuenta(e)}</span></div>
-  <h3>${esc(e.nombre)}</h3><div class="sub">📅 ${esc(fechaDia(e, 1))}${e.dias > 1 ? ` · ${e.dias} días` : ''} &nbsp;📍 ${esc(e.lugar || 'Lugar por definir')}</div>
-  <div class="medidor"><div class="anillo" style="--p:${pct}"><b>${pct}%</b></div><div>${pactadas(e).length
-    ? `<b>Pasaje ${col(pasaje(e))}${e.porDia ? ' por día' : ''}</b><div class="sub">${camposDe(e)} de ${capacidad(e)} campos · ${falta(e) > 0 ? 'falta ' + col(falta(e)) : 'transporte cubierto 🎉'}</div>`
-    : '<b>Sin transporte pactado</b><div class="sub">Agregá cotizaciones</div>'}</div></div>${botones}</article>`;
+  const dato = (k, v) => `<span><small>${k}</small><b>${v}</b></span>`;
+  const dentro = `<span class="arriba"><span class="tipo">${esc(tipoDe(e))}</span><span>${cuenta(e)}</span></span>
+  <span class="tema">${esc(e.nombre)}</span><span class="donde">${esc(fechaDia(e, 1))}${e.dias > 1 ? ` · ${e.dias} días` : ''} · ${esc(e.lugar || 'Lugar por definir')}</span>
+  <span class="corte"></span>
+  <span class="datos">${pactadas(e).length
+    ? dato('Pasaje', col(pasaje(e))) + dato('Campos', `${camposDe(e)} / ${capacidad(e)}`) + dato('Cubierto', pct + '%')
+    : dato('Transporte', 'Por definir') + dato('Cotizaciones', e.cotizaciones.length)}${icono('bus', 32)}</span>`;
+  return abre ? btn(dentro, 'abrir', e.id, `evento ${e.tipo}`) : `<article class="evento ${e.tipo}">${dentro}</article>`;
 }
 
 vistas.resumen = e => {
@@ -75,7 +78,7 @@ vistas.resumen = e => {
   const perdido = suma(activos(e), h => gratis(e, h.campos) * (e.porDia ? h.dias.length : 1) * pasaje(e) + (h.descuento || 0));
   const libres = capacidad(e) - camposDe(e);
   const lista = pendientes(e), hechas = lista.filter(t => t[1]).length;
-  return `${tarjeta(e)}<div class="card" id="clima" hidden></div>${btn('🚌 Modo viaje', 'modoViaje')}
+  return `${tarjeta(e)}<div class="card" id="clima" hidden></div>${btn('Modo viaje', 'modoViaje')}
   <details class="card" data-d="pendientes" ${vista.abierto ? 'open' : ''}><summary><b>Pendientes: ${hechas} de ${lista.length}</b></summary>
   ${lista.map(([t, ok, k]) => (k && !modo ? btn(`${ok ? '✅' : '⬜'} ${esc(t)}`, 'marcar', k, 'item') : `<div class="item">${ok ? '✅' : '⬜'} ${esc(t)}</div>`)).join('')}
   ${btn('+ Pendiente propio', 'tarea', '', 'sec')}</details>
@@ -92,10 +95,10 @@ vistas.resumen = e => {
     Pagado al transportista ${col(adelantado(c))} · <b>resta ${col(c.precio - adelantado(c))}</b>
     ${c.limitePago ? `<div class="${hoy() > c.limitePago && adelantado(c) < c.precio ? 'falta' : 'sub'}">Fecha límite: ${esc(c.limitePago)}</div>` : ''}
     ${(c.adelantos || []).map(a => `<div class="sub">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} ${a.foto ? btn('Ver comprobante', 'foto', a.foto, 'mini') : ''}</div>`).join('')}
-    ${e.asientos ? btn('💺 Ver asientos', 'asientos', c.id) : ''}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
+    ${e.asientos ? btn('Ver asientos', 'asientos', c.id) : ''}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
   <div class="card">${Array.from({ length: e.dias }, (_, i) => `<b>${esc(fechaDia(e, i + 1))}</b><br>Salida: ${esc(e.agenda[i]?.salida)}<br>Regreso: ${esc(e.agenda[i]?.regreso)}`).join('<br>')}</div>
   ${btn('Aviso de viaje por WhatsApp', 'avisos', '', 'sec')}${btn('Informes, lista para imprimir y Excel', 'informes')}
-  ${btn('Editar evento', 'editar', '', 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;
+  ${btn('Editar evento', 'editar', '', 'sec')}${btn('Duplicar evento', 'duplicar', e.id, 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;
 };
 on('marcar', k => {
   const e = ev();
