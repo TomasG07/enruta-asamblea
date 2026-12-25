@@ -30,6 +30,7 @@ function formEvento(e) {
     const paga = num(f, 'promoPaga'), lleva = num(f, 'promoLleva');
     if ((paga || lleva) && !(paga > 0 && lleva > paga)) return aviso('En la promoción, "lleva" debe ser mayor que "paga"');
     const x = e || { id: uid(), cotizaciones: [], hermanos: [], paradas: [], asistencia: {}, entregas: [], agenda: [] };
+    if (!e) x.paradas = paradasHabituales();
     for (const k of ['tipo', 'tipoOtro', 'encargado', 'telEncargado', 'nombre', 'lugar', 'fecha', 'limite']) x[k] = txt(f, k);
     x.dias = Math.min(10, Math.max(1, num(f, 'dias')));
     x.porDia = f.get('porDia') === '1';

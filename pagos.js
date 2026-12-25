@@ -5,7 +5,8 @@ function formHermano(h) {
   form(h ? 'Editar registro' : 'Nuevo hermano o familia', [
     ['nombre', 'Nombre (ej. Familia Rojas)', 'text', h?.nombre], ['tel', 'Teléfono', 'tel', h?.tel],
     ['campos', 'Campos', 'number', h?.campos || 1], ['nombres', 'Nombre de cada campo (opcional)', 'textarea', h?.nombres],
-    ['parada', 'Parada', 'select', h?.parada || '', [['', 'Sin asignar'], ...e.paradas.map(p => [p.id, p.nombre])]],
+    ['parada', 'Parada de ida', 'select', h?.parada || '', [['', 'Sin asignar'], ...deIda(e).map(p => [p.id, p.nombre])]],
+    ['paradaRegreso', 'Parada de regreso', 'select', h?.paradaRegreso || '', [['', 'Sin asignar'], ...deRegreso(e).map(p => [p.id, p.nombre])]],
     ['bus', 'Bus', 'select', h?.bus || (buses.length === 1 ? buses[0].id : ''), [['', 'Sin asignar'], ...buses.map((c, i) => [c.id, `Bus ${i + 1}: ${c.empresa} (${capacidad(e) && c.capacidad - camposDe(e, c.id)} libres)`])]],
     ...(e.dias > 1 ? dias.map(d => ['dia' + d, 'Va el ' + fechaDia(e, d), 'select', !h || h.dias.includes(d) ? '1' : '0', [['1', 'Sí'], ['0', 'No']]]) : []),
     ['descuento', 'Descuento especial (₡)', 'number', h?.descuento || 0], ['motivo', 'Motivo del descuento', 'text', h?.motivo],
@@ -25,7 +26,7 @@ function formHermano(h) {
       if (!confirm(`No hay cupo (${Math.max(0, cap - ocupados)} libres). ¿Guardar en lista de espera?`)) return false;
       espera = true;
     }
-    for (const k of ['nombre', 'tel', 'nombres', 'parada', 'motivo', 'nota', 'emergencia']) x[k] = txt(f, k);
+    for (const k of ['nombre', 'tel', 'nombres', 'parada', 'paradaRegreso', 'motivo', 'nota', 'emergencia']) x[k] = txt(f, k);
     x.preferencial = f.get('preferencial') === '1';
     Object.assign(x, { campos, bus, espera, dias: van, descuento: modo ? x.descuento || 0 : num(f, 'descuento') });
     if (!h) e.hermanos.push(x);

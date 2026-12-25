@@ -17,7 +17,7 @@ function montarRecorrido() {
   if (!el || !ev()) return;
   if (!window.L) { el.textContent = 'No se pudo cargar el mapa.'; return; }
   const e = ev(), mapa = crearMapa(el);
-  const puntos = e.paradas.map((p, i) => ({ ...p, etiqueta: i + 1 })).filter(tienePunto);
+  const puntos = deIda(e).map((p, i) => ({ ...p, etiqueta: i + 1 })).filter(tienePunto);
   if (tienePunto(e.destino)) puntos.push({ ...e.destino, nombre: e.lugar || 'Destino', etiqueta: '★' });
   if (!puntos.length) return;
   puntos.forEach(p => L.marker([p.lat, p.lng], { icon: pin(p.etiqueta) }).addTo(mapa).bindPopup(esc(`${p.nombre} ${p.hora || ''}`)));

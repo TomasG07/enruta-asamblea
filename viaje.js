@@ -3,23 +3,31 @@ on('parada', id => {
   const e = ev(), p = e.paradas.find(x => x.id === id);
   form(p ? 'Editar parada' : 'Nueva parada', [['nombre', 'Nombre', 'text', p?.nombre], ['hora', 'Hora', 'time', p?.hora], ['ubicacion', 'Lugar para Waze (nombre o enlace)', 'text', p?.ubicacion]], f => {
     if (!txt(f, 'nombre')) return aviso('Falta el nombre');
-    const x = p || { id: uid() };
+    const x = p || { id: uid(), r: id === 'regreso' };
     x.nombre = txt(f, 'nombre'); x.hora = f.get('hora'); x.ubicacion = txt(f, 'ubicacion');
     if (!p) e.paradas.push(x);
     registrar('Guardó la parada ' + x.nombre);
   });
 });
-on('subir', i => { const p = ev().paradas; i = +i; [p[i - 1], p[i]] = [p[i], p[i - 1]]; cambio('Reordenó paradas'); });
+on('subir', id => {
+  const p = ev().paradas, i = p.findIndex(x => x.id === id);
+  let j = i - 1; while (j >= 0 && !p[j].r !== !p[i].r) j--;
+  if (j < 0) return;
+  [p[i], p[j]] = [p[j], p[i]]; cambio('Reordenó paradas');
+});
 on('borrarParada', id => {
   const e = ev(), p = e.paradas.find(x => x.id === id);
   if (!confirm('¿Borrar la parada ' + p.nombre + '?')) return;
-  e.paradas = e.paradas.filter(x => x !== p); e.hermanos.forEach(h => { if (h.parada === id) h.parada = ''; });
+  e.paradas = e.paradas.filter(x => x !== p); e.hermanos.forEach(h => { if (h.parada === id) h.parada = ''; if (h.paradaRegreso === id) h.paradaRegreso = ''; });
   cambio('Borró la parada ' + p.nombre);
 });
+const tarjetaParada = (e, campo) => (p, i) => `<div class="card"><b>${i + 1}. ${esc(p.nombre)}</b> ${esc(p.hora)}
+  <div class="sub">${suma(activos(e).filter(h => h[campo] === p.id), h => h.campos)} campos</div>${ubicacion(p) ? `<a class="btn sec" href="${esc(ubicacion(p))}" target="_blank" rel="noopener">Abrir ubicación</a>` : ''}
+  ${modo ? '' : btn(tienePunto(p) ? '📍 Cambiar punto' : '📍 Marcar en el mapa', 'ubicar', p.id, 'sec') + (i ? btn('Subir ↑', 'subir', p.id, 'sec') : '') + btn('Editar', 'parada', p.id, 'sec') + btn('Borrar', 'borrarParada', p.id, 'sec')}</div>`;
 vistas.paradas = e => `<div id="mapa"></div><div class="sub" id="rutaInfo"></div>
-  ${modo ? '' : btn(tienePunto(e.destino) ? 'Cambiar destino en el mapa' : 'Marcar el destino (lugar de la asamblea)', 'ubicar', 'destino', 'sec')}` + e.paradas.map((p, i) => `<div class="card"><b>${i + 1}. ${esc(p.nombre)}</b> ${esc(p.hora)}
-  <div class="sub">${suma(activos(e).filter(h => h.parada === p.id), h => h.campos)} campos</div>${ubicacion(p) ? `<a class="btn sec" href="${esc(ubicacion(p))}" target="_blank" rel="noopener">Abrir ubicación</a>` : ''}
-  ${modo ? '' : btn(tienePunto(p) ? '📍 Cambiar punto' : '📍 Marcar en el mapa', 'ubicar', p.id, 'sec') + (i ? btn('Subir ↑', 'subir', i, 'sec') : '') + btn('Editar', 'parada', p.id, 'sec') + btn('Borrar', 'borrarParada', p.id, 'sec')}</div>`).join('') + (modo ? '' : btn('+ Parada', 'parada', ''));
+  ${modo ? '' : btn(tienePunto(e.destino) ? 'Cambiar destino en el mapa' : 'Marcar el destino (lugar de la asamblea)', 'ubicar', 'destino', 'sec') + btn('Cargar paradas habituales', 'habituales', '', 'sec')}
+  <h2>Ida</h2>${deIda(e).map(tarjetaParada(e, 'parada')).join('')}${modo ? '' : btn('+ Parada de ida', 'parada', '')}
+  <h2>Regreso</h2>${deRegreso(e).map(tarjetaParada(e, 'paradaRegreso')).join('') || '<div class="sub">Sin paradas propias: se usan las de ida al revés.</div>'}${modo ? '' : btn('+ Parada de regreso', 'parada', 'regreso')}`;
 
 on('dia', d => { vista.dia = +d; vista.parada = 0; render(); });
 on('sentido', s => { vista.sentido = s; vista.parada = 0; render(); });
@@ -33,12 +41,13 @@ on('subio', id => {
 vistas.asistencia = e => {
   const buses = pactadas(e), bus = modo ? modo.bus : vista.bus;
   const van = activos(e).filter(h => h.dias.includes(vista.dia) && (!bus || h.bus === bus));
-  const sinParada = h => !e.paradas.some(p => p.id === h.parada);
-  const lista = vista.sentido === 'ida' ? [...e.paradas] : [...e.paradas].reverse();
+  const propias = vista.sentido === 'regreso' && deRegreso(e).length > 0, campo = propias ? 'paradaRegreso' : 'parada';
+  const lista = propias ? deRegreso(e) : vista.sentido === 'ida' ? deIda(e) : deIda(e).reverse();
+  const sinParada = h => !lista.some(p => p.id && p.id === h[campo]);
   if (van.some(sinParada)) lista.push({ id: '', nombre: 'Sin parada asignada' });
   vista.parada = Math.max(0, Math.min(vista.parada, lista.length - 1));
   const p = lista[vista.parada], a = e.asistencia[`${vista.dia}-${vista.sentido}`] || {};
-  const aqui = van.filter(h => p && (p.id ? h.parada === p.id : sinParada(h)));
+  const aqui = van.filter(h => p && (p.id ? h[campo] === p.id : sinParada(h)));
   const marcados = h => Math.min(a[h.id] || 0, h.campos);
   const chip = (t, ac, v, activo) => btn(t, ac, v, activo ? '' : 'sec');
   const horario = e.agenda[vista.dia - 1] || {};
@@ -66,9 +75,9 @@ vistas.asistencia = e => {
 on('avisos', () => {
   const e = ev();
   app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Aviso de viaje</h1><div class="sub">Tocá cada nombre para abrir WhatsApp con el mensaje listo.</div>${activos(e).map(h => {
-    const p = e.paradas.find(x => x.id === h.parada), c = pactadas(e).find(c => c.id === h.bus) || pactadas(e)[0];
+    const p = e.paradas.find(x => x.id === h.parada), v = e.paradas.find(x => x.id === h.paradaRegreso), c = pactadas(e).find(c => c.id === h.bus) || pactadas(e)[0];
     const dias = h.dias.map(d => `${fechaDia(e, d)}: salida ${e.agenda[d - 1]?.salida || 'por confirmar'}, regreso ${e.agenda[d - 1]?.regreso || 'por confirmar'}`).join('. ');
-    const msg = `Hola ${h.nombre}. ${titulo(e)}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : encargadoDe(e) ? ' Encargado: ' + encargadoDe(e) + (e.telEncargado ? ', ' + e.telEncargado : '') + '.' : ''}`;
+    const msg = `Hola ${h.nombre}. ${titulo(e)}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''}${v ? ' De regreso te dejamos en: ' + v.nombre + '.' : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : encargadoDe(e) ? ' Encargado: ' + encargadoDe(e) + (e.telEncargado ? ', ' + e.telEncargado : '') + '.' : ''}`;
     return enlaceWa(esc(h.nombre), h.tel, msg);
   }).join('')}`;
   scrollTo(0, 0);
@@ -92,10 +101,13 @@ on('informeFinal', () => {
   scrollTo(0, 0);
 });
 on('listaImprimir', () => {
-  const e = ev(), grupos = [...e.paradas, { id: '', nombre: 'Sin parada asignada' }];
+  const e = ev(), grupos = [...deIda(e), { id: '', nombre: 'Sin parada asignada' }];
   app.innerHTML = `${botonImprimir()}<h1>${esc(titulo(e))}</h1>${grupos.map(p => {
     const l = activos(e).filter(h => (p.id ? h.parada === p.id : !e.paradas.some(x => x.id === h.parada)));
     return l.length ? `<h2>${esc(p.nombre)} ${esc(p.hora)}</h2>${tabla(['✓', 'Nombre', 'Campos', 'Teléfono', 'Debe', 'Notas'], l.map(h => ['☐', h.nombre + (h.nombres ? ': ' + h.nombres : ''), h.campos, h.tel, col(Math.max(0, debe(e, h))), h.nota]))}` : '';
+  }).join('')}${deRegreso(e).map(p => {
+    const l = activos(e).filter(h => h.paradaRegreso === p.id);
+    return l.length ? `<h2>Regreso: ${esc(p.nombre)}</h2>${tabla(['✓', 'Nombre', 'Campos', 'Teléfono'], l.map(h => ['☐', h.nombre, h.campos, h.tel]))}` : '';
   }).join('')}`;
   scrollTo(0, 0);
 });
@@ -138,9 +150,9 @@ async function bajar(blob, nombre) {
   a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
 }
 on('excel', () => {
-  const e = ev(), parada = h => e.paradas.find(p => p.id === h.parada)?.nombre || '';
+  const e = ev(), parada = (h, k = 'parada') => e.paradas.find(p => p.id === h[k])?.nombre || '';
   bajar(xlsx([
-    ['Hermanos', [['Nombre', 'Teléfono', 'Campos', 'Parada', 'Total', 'Abonado', 'Saldo', 'Estado', 'Notas'], ...e.hermanos.map(h => [h.nombre, h.tel || '', h.campos, parada(h), total(e, h), neto(h), debe(e, h), estadoDe(e, h)[0], h.nota || ''])]],
+    ['Hermanos', [['Nombre', 'Teléfono', 'Campos', 'Parada', 'Regreso', 'Total', 'Abonado', 'Saldo', 'Estado', 'Notas'], ...e.hermanos.map(h => [h.nombre, h.tel || '', h.campos, parada(h), parada(h, 'paradaRegreso'), total(e, h), neto(h), debe(e, h), estadoDe(e, h)[0], h.nota || ''])]],
     ['Abonos', [['Fecha', 'Nombre', 'Monto', 'Forma', 'Recibió', 'Anulado'], ...e.hermanos.flatMap(h => h.abonos.map(a => [a.fecha, h.nombre, a.monto, a.metodo, a.recibio || '', a.anulado ? 'Sí: ' + a.motivo : 'No']))]],
     ['Saldos', [['Fecha', 'Nombre', 'Tipo', 'Monto', 'Detalle'], ...e.hermanos.flatMap(h => movsDe(h).map(m => [m.fecha, h.nombre, TIPOS[m.tipo], m.monto, m.metodo || m.destino || '']))]],
     ['Cotizaciones', [['Empresa', 'Contacto', 'Teléfono', 'Marca', 'Pasajeros', 'Precio', 'Estado', 'Acuerdo'], ...e.cotizaciones.map(c => [c.empresa, c.contacto || '', c.tel || '', c.marca || '', c.capacidad, c.precio, c.estado, c.acuerdo || ''])]],
