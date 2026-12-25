@@ -18,3 +18,11 @@ input[type=checkbox]{display:inline;width:20px;min-height:20px;margin:0 6px 0 0;
 .carrusel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}
 .carrusel>*{flex:0 0 100%;scroll-snap-align:center}
 .carrusel img{width:100%;height:230px;object-fit:cover;border-radius:14px}
+.barra{height:8px;background:#35507c;border-radius:8px;margin:10px 0 6px}.barra div{height:8px;background:#7fb0ff;border-radius:8px}
+button small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+button.mini{display:inline-block;width:auto;min-height:36px;margin:4px 0 4px 8px;padding:4px 10px;font-size:13px;background:#fff;color:#1d5bd6}
+.tachado{text-decoration:line-through;opacity:.6}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #d5e0f3;padding:6px;text-align:left}
+img.grande{width:100%;border-radius:14px}
+[hidden]{display:none!important}
+@media print{.noimp,nav{display:none!important}body{background:#fff}main{max-width:none;padding:0}.scroll{overflow:visible}.carrusel{display:block;overflow:visible}.carrusel img{height:160px;width:auto}.card{break-inside:avoid}}

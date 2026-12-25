@@ -1,15 +1,13 @@
 # EnRuta - Transporte para asambleas
 
-App web instalable (PWA), sin paso de compilación.
+App web instalable (PWA), sin paso de compilación. Funciona sin señal.
 
-## Etapa 1 (lista)
-Eventos (crear y duplicar), cotizaciones con fotos, modo presentación, hermanos y abonos
-(SINPE o efectivo), mensaje por WhatsApp, paradas, asistencia por día (ida y regreso),
-datos del chofer y respaldo manual. Los datos se guardan solo en cada equipo.
+## Archivos
+- `store.js`: lectura y escritura de datos. Aquí se conecta el servidor.
+- `core.js`: cálculos y formularios. `eventos.js`, `pagos.js`, `viaje.js`: pantallas. `app.js`: navegación.
 
 ## Pendiente
-Servidor para compartir datos entre equipos, usuarios y roles, promociones automáticas,
-informe PDF, exportar a Excel, lista para imprimir, lista de espera y cancelaciones,
-varios buses por evento, historial de cambios, historial de transportistas y destino del saldo a favor.
+Servidor y base de datos, inicio de sesión con roles reales y sincronización entre equipos.
+Hoy los datos se guardan solo en cada equipo.
 
 No guardar datos de hermanos ni contraseñas en este repositorio.
