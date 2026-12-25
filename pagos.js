@@ -9,6 +9,7 @@ function formHermano(h) {
     ['bus', 'Bus', 'select', h?.bus || (buses.length === 1 ? buses[0].id : ''), [['', 'Sin asignar'], ...buses.map((c, i) => [c.id, `Bus ${i + 1}: ${c.empresa} (${capacidad(e) && c.capacidad - camposDe(e, c.id)} libres)`])]],
     ...(e.dias > 1 ? dias.map(d => ['dia' + d, 'Va el ' + fechaDia(e, d), 'select', !h || h.dias.includes(d) ? '1' : '0', [['1', 'Sí'], ['0', 'No']]]) : []),
     ['descuento', 'Descuento especial (₡)', 'number', h?.descuento || 0], ['motivo', 'Motivo del descuento', 'text', h?.motivo],
+    ['preferencial', 'Prioridad adelante', 'select', h?.preferencial ? '1' : '0', [['0', 'No'], ['1', 'Sí (mayor, se marea u otro)']]],
     ['nota', 'Notas de apoyo (ej. asiento adelante)', 'textarea', h?.nota], ['emergencia', 'Contacto de emergencia', 'text', h?.emergencia],
   ], f => {
     if (!txt(f, 'nombre')) return aviso('Falta el nombre');
@@ -25,6 +26,7 @@ function formHermano(h) {
       espera = true;
     }
     for (const k of ['nombre', 'tel', 'nombres', 'parada', 'motivo', 'nota', 'emergencia']) x[k] = txt(f, k);
+    x.preferencial = f.get('preferencial') === '1';
     Object.assign(x, { campos, bus, espera, dias: van, descuento: modo ? x.descuento || 0 : num(f, 'descuento') });
     if (!h) e.hermanos.push(x);
     registrar(`${h ? 'Editó' : 'Apuntó'} a ${x.nombre} (${x.campos} campo/s${espera ? ', en espera' : ''})`);
@@ -130,6 +132,7 @@ on('borrarHermano', id => {
 vistas.hermanos = e => {
   const lista = e.hermanos.filter(h => !modo || !modo.bus || h.bus === modo.bus);
   return (pasaje(e) ? '' : '<div class="card parcial">Pactá una cotización o escribí el pasaje en el evento para calcular saldos.</div>') +
+  (pasaje(e) ? btn('💬 Cobrar uno por uno', 'cobrar', '', 'sec') : '') +
   `<input id="buscar" type="search" placeholder="Buscar por nombre" value="${esc(vista.buscar)}">` +
   lista.map(h => {
     const d = debe(e, h), [estado, clase] = estadoDe(e, h), tarde = atrasados(e).includes(h);

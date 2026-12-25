@@ -55,3 +55,5 @@ summary{cursor:pointer;min-height:32px}.item{display:block;text-align:left;margi
 .pin{display:flex;align-items:center;justify-content:center;background:var(--acento);color:#fff;border:2px solid #fff;border-radius:50%;font-weight:700;box-shadow:0 1px 5px #0008}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{:root{color-scheme:light;--texto:#111;--tenue:#444;--linea:#ccc;--card:#fff}.noimp,nav{display:none!important}body{background:#fff}main{max-width:none;padding:0;animation:none}.scroll{overflow:visible}.carrusel{display:block;overflow:visible}.carrusel img{height:160px;width:auto}.card{break-inside:avoid;box-shadow:none}}
+#camara{width:100%;border-radius:20px;background:#000;aspect-ratio:3/4;object-fit:cover}
+.viaje h2{font-size:30px;margin:6px 0}.viaje button,.viaje .btn{min-height:64px;font-size:19px}

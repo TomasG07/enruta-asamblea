@@ -1,5 +1,5 @@
 // Navegación e inicio
-on('abrir', id => { vista = { ...vista, abierto: false, ev: id, tab: 'resumen', dia: 1, sentido: 'ida', parada: 0, bus: '', buscar: '' }; render(); scrollTo(0, 0); });
+on('abrir', id => { vista = { ...vista, viaje: false, abierto: false, ev: id, tab: 'resumen', dia: 1, sentido: 'ida', parada: 0, bus: '', buscar: '' }; render(); scrollTo(0, 0); });
 on('inicio', () => { vista.ev = null; vista.pantalla = 'eventos'; render(); });
 on('volver', () => render());
 on('tab', t => { vista.tab = t; render(); });
@@ -25,9 +25,10 @@ function render() {
     ${menuAbajo(tabs.map(t => [t, ...TABS[t]]), 'tab', vista.tab)}`;
     filtrar();
     montarRecorrido();
+    montarClima();
     return;
   }
-  const menu = menuAbajo([['eventos', '📅', 'Eventos'], ['transportistas', '🚌', 'Transportes'], ['ajustes', '⚙️', 'Ajustes']], 'pantalla', vista.pantalla);
+  const menu = menuAbajo([['eventos', '📅', 'Eventos'], ['transportistas', '🚌', 'Transportes'], ['cifras', '📊', 'Cifras'], ['ajustes', '⚙️', 'Ajustes']], 'pantalla', vista.pantalla);
   const cabeza = `<div class="marca">EnRuta</div><div class="sub">Transporte para asambleas</div>`;
   if (vista.pantalla !== 'eventos') { app.innerHTML = cabeza + vistas[vista.pantalla]() + menu; return; }
   const viejo = !db.ajustes.respaldo || (new Date(hoy()) - new Date(db.ajustes.respaldo)) / 864e5 > 7;

@@ -73,7 +73,7 @@ vistas.resumen = e => {
   const perdido = suma(activos(e), h => gratis(e, h.campos) * (e.porDia ? h.dias.length : 1) * pasaje(e) + (h.descuento || 0));
   const libres = capacidad(e) - camposDe(e);
   const lista = pendientes(e), hechas = lista.filter(t => t[1]).length;
-  return `${tarjeta(e)}
+  return `${tarjeta(e)}<div class="card" id="clima" hidden></div>${btn('🚌 Modo viaje', 'modoViaje')}
   <details class="card" data-d="pendientes" ${vista.abierto ? 'open' : ''}><summary><b>Pendientes: ${hechas} de ${lista.length}</b></summary>
   ${lista.map(([t, ok, k]) => (k && !modo ? btn(`${ok ? '✅' : '⬜'} ${esc(t)}`, 'marcar', k, 'item') : `<div class="item">${ok ? '✅' : '⬜'} ${esc(t)}</div>`)).join('')}
   ${btn('+ Pendiente propio', 'tarea', '', 'sec')}</details>

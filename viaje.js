@@ -43,7 +43,15 @@ vistas.asistencia = e => {
   const chip = (t, ac, v, activo) => btn(t, ac, v, activo ? '' : 'sec');
   const horario = e.agenda[vista.dia - 1] || {};
   const faltan = van.filter(h => marcados(h) < h.campos);
-  return (e.dias > 1 ? `<nav>${Array.from({ length: e.dias }, (_, i) => chip(esc(fechaDia(e, i + 1)), 'dia', i + 1, vista.dia === i + 1)).join('')}</nav>` : '') +
+  const acciones_ = btn('📷 Escanear pase', 'escanear') + btn(vista.viaje ? 'Salir del modo viaje' : '🚌 Modo viaje', 'modoViaje', '', 'sec');
+  if (vista.viaje) {
+    return `<div class="viaje"><div class="card"><div class="sub">${esc(fechaDia(e, vista.dia))} · ${vista.sentido} · parada ${p ? vista.parada + 1 : 0} de ${lista.length}</div><h2>${esc(p?.nombre || 'Sin paradas')} ${esc(p?.hora)}</h2>
+    <b>${suma(van, marcados)} de ${suma(van, h => h.campos)} a bordo</b><div class="barra"><div style="width:${suma(van, marcados) / (suma(van, h => h.campos) || 1) * 100}%"></div></div></div>
+    ${p && ubicacion(p) ? `<a class="btn sec" href="${esc(ubicacion(p))}" target="_blank" rel="noopener">🧭 Ir a la parada</a>` : ''}
+    ${aqui.map(h => btn(`${marcados(h) >= h.campos ? '✅ ' : ''}${esc(h.nombre)} ${marcados(h)}/${h.campos}`, 'subio', h.id, marcados(h) >= h.campos ? '' : 'sec') + (h.tel && marcados(h) < h.campos ? `<a class="btn sec" href="tel:${esc(h.tel.replace(/[^\d+]/g, ''))}">📞 Llamar a ${esc(h.nombre)}</a>` : '')).join('') || '<div class="card">Nadie sube aquí.</div>'}
+    <div class="dos">${vista.parada > 0 ? btn('‹ Anterior', 'mover', -1, 'sec') : '<span></span>'}${vista.parada < lista.length - 1 ? btn('Siguiente ›', 'mover', 1) : ''}</div>${acciones_}</div>`;
+  }
+  return acciones_ + (e.dias > 1 ? `<nav>${Array.from({ length: e.dias }, (_, i) => chip(esc(fechaDia(e, i + 1)), 'dia', i + 1, vista.dia === i + 1)).join('')}</nav>` : '') +
     (!modo && buses.length > 1 ? `<nav>${chip('Todos', 'bus', '', !bus)}${buses.map((c, i) => chip('Bus ' + (i + 1), 'bus', c.id, bus === c.id)).join('')}</nav>` : '') +
     `<nav>${chip('Ida', 'sentido', 'ida', vista.sentido === 'ida')}${chip('Regreso', 'sentido', 'regreso', vista.sentido === 'regreso')}</nav>
     <div class="sub">${vista.sentido === 'ida' ? 'Salida: ' + esc(horario.salida) : 'Regreso: ' + esc(horario.regreso)}</div>
