@@ -79,7 +79,7 @@ function pendientes(e) {
   ];
 }
 const mapa = lugar => `https://waze.com/ul?q=${encodeURIComponent(lugar)}&navigate=yes`;
-const ubicacion = p => (/^https?:\/\//i.test(p.ubicacion || '') ? p.ubicacion : p.ubicacion ? mapa(p.ubicacion) : '');
+const ubicacion = p => (Number.isFinite(p.lat) && Number.isFinite(p.lng) ? `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes` : /^https?:\/\//i.test(p.ubicacion || '') ? p.ubicacion : p.ubicacion ? mapa(p.ubicacion) : '');
 
 // ---- Guardado e historial ----
 function registrar(texto, evento = ev()) {

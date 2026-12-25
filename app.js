@@ -21,6 +21,7 @@ function render() {
     <nav>${tabs.map(t => btn(TABS[t], 'tab', t, t === vista.tab ? '' : 'sec')).join('')}</nav>${vistas[vista.tab](e)}
     ${modo ? btn('Salir del modo encargado', 'salirModo', '', 'sec') : vista.tab === 'resumen' ? btn('Modo encargado', 'modoEncargado', '', 'sec') : ''}`;
     filtrar();
+    montarRecorrido();
     return;
   }
   const menu = `<nav>${[['eventos', 'Eventos'], ['transportistas', 'Transportes'], ['ajustes', 'Ajustes']].map(([k, t]) => btn(t, 'pantalla', k, k === vista.pantalla ? '' : 'sec')).join('')}</nav>`;

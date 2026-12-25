@@ -16,9 +16,10 @@ on('borrarParada', id => {
   e.paradas = e.paradas.filter(x => x !== p); e.hermanos.forEach(h => { if (h.parada === id) h.parada = ''; });
   cambio('Borró la parada ' + p.nombre);
 });
-vistas.paradas = e => e.paradas.map((p, i) => `<div class="card"><b>${i + 1}. ${esc(p.nombre)}</b> ${esc(p.hora)}
+vistas.paradas = e => `<div id="mapa"></div><div class="sub" id="rutaInfo"></div>
+  ${modo ? '' : btn(tienePunto(e.destino) ? 'Cambiar destino en el mapa' : 'Marcar el destino (lugar de la asamblea)', 'ubicar', 'destino', 'sec')}` + e.paradas.map((p, i) => `<div class="card"><b>${i + 1}. ${esc(p.nombre)}</b> ${esc(p.hora)}
   <div class="sub">${suma(activos(e).filter(h => h.parada === p.id), h => h.campos)} campos</div>${ubicacion(p) ? `<a class="btn sec" href="${esc(ubicacion(p))}" target="_blank" rel="noopener">Abrir ubicación</a>` : ''}
-  ${modo ? '' : (i ? btn('Subir ↑', 'subir', i, 'sec') : '') + btn('Editar', 'parada', p.id, 'sec') + btn('Borrar', 'borrarParada', p.id, 'sec')}</div>`).join('') + (modo ? '' : btn('+ Parada', 'parada', ''));
+  ${modo ? '' : btn(tienePunto(p) ? '📍 Cambiar punto' : '📍 Marcar en el mapa', 'ubicar', p.id, 'sec') + (i ? btn('Subir ↑', 'subir', i, 'sec') : '') + btn('Editar', 'parada', p.id, 'sec') + btn('Borrar', 'borrarParada', p.id, 'sec')}</div>`).join('') + (modo ? '' : btn('+ Parada', 'parada', ''));
 
 on('dia', d => { vista.dia = +d; vista.parada = 0; render(); });
 on('sentido', s => { vista.sentido = s; vista.parada = 0; render(); });

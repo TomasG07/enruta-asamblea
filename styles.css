@@ -27,3 +27,4 @@ img.grande{width:100%;border-radius:14px}
 [hidden]{display:none!important}
 @media print{.noimp,nav{display:none!important}body{background:#fff}main{max-width:none;padding:0}.scroll{overflow:visible}.carrusel{display:block;overflow:visible}.carrusel img{height:160px;width:auto}.card{break-inside:avoid}}
 summary{cursor:pointer;min-height:32px}.item{display:block;text-align:left;margin:4px 0;padding:10px 4px}button.item{background:#fff;color:#0f2a52;border:0;border-bottom:1px solid #d5e0f3;border-radius:0;font-weight:400}
+#mapa{height:320px;border-radius:18px;margin:10px 0;isolation:isolate}.pin{display:flex;align-items:center;justify-content:center;background:#1d5bd6;color:#fff;border:2px solid #fff;border-radius:50%;font-weight:700;box-shadow:0 1px 5px #0006}
