@@ -1,5 +1,5 @@
 // Navegación e inicio
-on('abrir', id => { vista = { ...vista, ev: id, tab: 'resumen', dia: 1, sentido: 'ida', parada: 0, bus: '', buscar: '' }; render(); scrollTo(0, 0); });
+on('abrir', id => { vista = { ...vista, abierto: false, ev: id, tab: 'resumen', dia: 1, sentido: 'ida', parada: 0, bus: '', buscar: '' }; render(); scrollTo(0, 0); });
 on('inicio', () => { vista.ev = null; vista.pantalla = 'eventos'; render(); });
 on('volver', () => render());
 on('tab', t => { vista.tab = t; render(); });
@@ -29,7 +29,7 @@ function render() {
   const viejo = !db.ajustes.respaldo || (new Date(hoy()) - new Date(db.ajustes.respaldo)) / 864e5 > 7;
   app.innerHTML = `${cabeza}<h1>Mis eventos</h1>
   ${db.eventos.length && viejo ? `<div class="card parcial">Guardá un respaldo en archivo.${btn('Guardar respaldo', 'exportar', '', 'sec')}</div>` : ''}
-  ${db.eventos.map(x => `<div class="card"><b>${esc(x.nombre)}</b><div class="sub">${esc(x.lugar)} · ${esc(fechaDia(x, 1))}${pactadas(x).length ? ` · ${camposDe(x)} de ${capacidad(x)} campos` : ' · cotizando'}</div>${btn('Abrir', 'abrir', x.id)}${btn('Duplicar', 'duplicar', x.id, 'sec')}</div>`).join('')}
+  ${db.eventos.map(x => `<div class="card"><b>${esc(x.nombre)}</b><div class="sub"><b>${cuenta(x)}</b> · ${esc(x.lugar)} · ${esc(fechaDia(x, 1))}${pactadas(x).length ? ` · ${camposDe(x)} de ${capacidad(x)} campos` : ' · cotizando'}</div>${btn('Abrir', 'abrir', x.id)}${btn('Duplicar', 'duplicar', x.id, 'sec')}</div>`).join('')}
   ${btn('+ Nuevo evento', 'nuevo')}`;
 }
 

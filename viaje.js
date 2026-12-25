@@ -1,10 +1,10 @@
 // Paradas, asistencia, avisos, informes, Excel, respaldo y modo encargado
 on('parada', id => {
   const e = ev(), p = e.paradas.find(x => x.id === id);
-  form(p ? 'Editar parada' : 'Nueva parada', [['nombre', 'Nombre', 'text', p?.nombre], ['hora', 'Hora', 'time', p?.hora]], f => {
+  form(p ? 'Editar parada' : 'Nueva parada', [['nombre', 'Nombre', 'text', p?.nombre], ['hora', 'Hora', 'time', p?.hora], ['ubicacion', 'Lugar para Waze (nombre o enlace)', 'text', p?.ubicacion]], f => {
     if (!txt(f, 'nombre')) return aviso('Falta el nombre');
     const x = p || { id: uid() };
-    x.nombre = txt(f, 'nombre'); x.hora = f.get('hora');
+    x.nombre = txt(f, 'nombre'); x.hora = f.get('hora'); x.ubicacion = txt(f, 'ubicacion');
     if (!p) e.paradas.push(x);
     registrar('Guardó la parada ' + x.nombre);
   });
@@ -17,7 +17,7 @@ on('borrarParada', id => {
   cambio('Borró la parada ' + p.nombre);
 });
 vistas.paradas = e => e.paradas.map((p, i) => `<div class="card"><b>${i + 1}. ${esc(p.nombre)}</b> ${esc(p.hora)}
-  <div class="sub">${suma(activos(e).filter(h => h.parada === p.id), h => h.campos)} campos</div>
+  <div class="sub">${suma(activos(e).filter(h => h.parada === p.id), h => h.campos)} campos</div>${ubicacion(p) ? `<a class="btn sec" href="${esc(ubicacion(p))}" target="_blank" rel="noopener">Abrir ubicación</a>` : ''}
   ${modo ? '' : (i ? btn('Subir ↑', 'subir', i, 'sec') : '') + btn('Editar', 'parada', p.id, 'sec') + btn('Borrar', 'borrarParada', p.id, 'sec')}</div>`).join('') + (modo ? '' : btn('+ Parada', 'parada', ''));
 
 on('dia', d => { vista.dia = +d; vista.parada = 0; render(); });
@@ -59,7 +59,7 @@ on('avisos', () => {
   app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Aviso de viaje</h1><div class="sub">Tocá cada nombre para abrir WhatsApp con el mensaje listo.</div>${activos(e).map(h => {
     const p = e.paradas.find(x => x.id === h.parada), c = pactadas(e).find(c => c.id === h.bus) || pactadas(e)[0];
     const dias = h.dias.map(d => `${fechaDia(e, d)}: salida ${e.agenda[d - 1]?.salida || 'por confirmar'}, regreso ${e.agenda[d - 1]?.regreso || 'por confirmar'}`).join('. ');
-    const msg = `Hola ${h.nombre}. ${e.nombre}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}. Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : db.ajustes.encargado ? ' Encargado: ' + db.ajustes.encargado + '.' : ''}`;
+    const msg = `Hola ${h.nombre}. ${e.nombre}. ${dias}. Tu parada: ${p ? p.nombre + (p.hora ? ' a las ' + p.hora : '') : 'por confirmar'}.${p && ubicacion(p) ? ' Ubicación: ' + ubicacion(p) : ''} Bus: ${c?.empresa || 'por confirmar'}${c?.placa ? ', placa ' + c.placa : ''}.${modo ? ' Encargado: ' + modo.nombre + '.' : db.ajustes.encargado ? ' Encargado: ' + db.ajustes.encargado + '.' : ''}`;
     return enlaceWa(esc(h.nombre), h.tel, msg);
   }).join('')}`;
   scrollTo(0, 0);

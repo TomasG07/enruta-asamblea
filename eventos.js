@@ -41,7 +41,7 @@ on('nuevo', () => formEvento());
 on('editar', () => formEvento(ev()));
 on('duplicar', id => {
   const o = db.eventos.find(e => e.id === id), c = structuredClone(o);
-  Object.assign(c, { id: uid(), nombre: o.nombre + ' (copia)', fecha: hoy(), limite: '', apoyo: 0, pasaje: 0, asistencia: {}, entregas: [] });
+  Object.assign(c, { id: uid(), nombre: o.nombre + ' (copia)', fecha: hoy(), limite: '', apoyo: 0, pasaje: 0, asistencia: {}, entregas: [], marcas: {}, tareas: (o.tareas || []).map(t => ({ ...t, lista: false })) });
   const ids = {};
   c.cotizaciones.forEach(q => { const n = uid(); ids[q.id] = n; Object.assign(q, { id: n, estado: 'cotizada', adelantos: [], chofer: '', telChofer: '', emergencia: '', placa: '', fechaPacto: '' }); });
   c.hermanos = c.hermanos.filter(h => !h.cancelado);
@@ -60,9 +60,14 @@ vistas.resumen = e => {
   const f = falta(e), pct = costo(e) ? Math.min(100, Math.max(0, Math.round(100 * (costo(e) - f) / costo(e)))) : 0;
   const perdido = suma(activos(e), h => gratis(e, h.campos) * (e.porDia ? h.dias.length : 1) * pasaje(e) + (h.descuento || 0));
   const libres = capacidad(e) - camposDe(e);
-  return `<div class="card oscura"><div class="sub">${esc(e.lugar || 'Lugar por definir')} · ${esc(fechaDia(e, 1))} · ${e.dias} día(s)</div>
+  const lista = pendientes(e), hechas = lista.filter(t => t[1]).length;
+  return `<div class="card oscura"><b>${cuenta(e)}</b><div class="sub">${esc(e.lugar || 'Lugar por definir')} · ${esc(fechaDia(e, 1))} · ${e.dias} día(s)</div>
   ${buses.length ? `<h2>Pasaje ${col(pasaje(e))}${e.porDia ? ' por día' : ''}</h2>${camposDe(e)} de ${capacidad(e)} campos apuntados
   <div class="barra"><div style="width:${pct}%"></div></div>${pct}% del transporte cubierto` : '<h2>Sin transporte pactado</h2>'}</div>
+  <details class="card" data-d="pendientes" ${vista.abierto ? 'open' : ''}><summary><b>Pendientes: ${hechas} de ${lista.length}</b></summary>
+  ${lista.map(([t, ok, k]) => (k && !modo ? btn(`${ok ? '✅' : '⬜'} ${esc(t)}`, 'marcar', k, 'item') : `<div class="item">${ok ? '✅' : '⬜'} ${esc(t)}</div>`)).join('')}
+  ${btn('+ Pendiente propio', 'tarea', '', 'sec')}</details>
+  ${btn('Compartir resumen por WhatsApp', 'resumenWa', '', 'sec')}
   ${libres < 0 ? `<div class="card falta">Hay ${-libres} campos más que la capacidad.</div>` : ''}
   ${buses.length ? `<div class="card">Transporte ${col(costo(e))}<br>Apoyo ${col(e.apoyo)}<br>Cobrado ${col(cobrado(e))}<br>
   <span class="${f > 0 ? 'falta' : 'ok'}">${f > 0 ? 'Falta ' + col(f) : 'Cubierto. Sobra ' + col(-f)}</span>
@@ -71,7 +76,7 @@ vistas.resumen = e => {
   ${tarde.length ? `<div class="card"><b class="falta">${tarde.length} atrasado(s)</b><br>${tarde.map(h => esc(h.nombre) + ' · ' + col(debe(e, h))).join('<br>')}</div>` : ''}
   ${espera ? `<div class="card parcial">${espera} en lista de espera</div>` : ''}
   ${buses.map((c, i) => `<div class="card"><b>Bus ${i + 1}: ${esc(c.empresa)}</b><div class="sub">${camposDe(e, c.id)} de ${c.capacidad} campos</div>
-    Propietario: ${esc(c.contacto)}<br>Chofer: ${esc(c.chofer || 'pendiente')} ${esc(c.telChofer)}<br>Emergencia: ${esc(c.emergencia || 'pendiente')}<br>Placa: ${esc(c.placa || 'pendiente')}<br>
+    Propietario: ${esc(c.contacto)} ${llamar(c.tel)}<br>Chofer: ${esc(c.chofer || 'pendiente')} ${esc(c.telChofer)} ${llamar(c.telChofer)}<br>Emergencia: ${esc(c.emergencia || 'pendiente')}<br>Placa: ${esc(c.placa || 'pendiente')}<br>
     Pagado al transportista ${col(adelantado(c))} · <b>resta ${col(c.precio - adelantado(c))}</b>
     ${c.limitePago ? `<div class="${hoy() > c.limitePago && adelantado(c) < c.precio ? 'falta' : 'sub'}">Fecha límite: ${esc(c.limitePago)}</div>` : ''}
     ${(c.adelantos || []).map(a => `<div class="sub">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} ${a.foto ? btn('Ver comprobante', 'foto', a.foto, 'mini') : ''}</div>`).join('')}
@@ -80,6 +85,23 @@ vistas.resumen = e => {
   ${btn('Aviso de viaje por WhatsApp', 'avisos', '', 'sec')}${btn('Informes, lista para imprimir y Excel', 'informes')}
   ${btn('Editar evento', 'editar', '', 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;
 };
+on('marcar', k => {
+  const e = ev();
+  if (k.startsWith('t:')) { const t = e.tareas.find(t => t.id === k.slice(2)); t.lista = !t.lista; }
+  else (e.marcas ||= {})[k] = !e.marcas[k];
+  vista.abierto = true; cambio();
+});
+on('tarea', () => form('Pendiente propio', [['texto', 'Qué hay que hacer', 'text']], f => {
+  if (!txt(f, 'texto')) return aviso('Escribí el pendiente');
+  (ev().tareas ||= []).push({ id: uid(), texto: txt(f, 'texto'), lista: false }); vista.abierto = true;
+}));
+on('resumenWa', () => {
+  const e = ev(), f = falta(e);
+  const msg = [`*${e.nombre}*`, `${e.lugar || ''} ${fechaDia(e, 1)}`.trim(), ...pactadas(e).map(c => `Transporte: ${c.empresa} (${c.capacidad} campos)`),
+    `Pasaje: ${col(pasaje(e))}${e.porDia ? ' por día' : ''}`, `Campos apuntados: ${camposDe(e)} de ${capacidad(e)}`,
+    `Costo: ${col(costo(e))}`, `Apoyo: ${col(e.apoyo)}`, `Cobrado: ${col(cobrado(e))}`, f > 0 ? `Falta: ${col(f)}` : `Sobra: ${col(-f)}`].join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+});
 on('viaje', id => {
   const c = ev().cotizaciones.find(x => x.id === id);
   form('Datos del viaje', [

@@ -53,6 +53,34 @@ function estadoDe(e, h) {
   return abonado(h) ? ['Parcial', 'parcial'] : ['Pendiente', 'falta'];
 }
 
+const llamar = t => (t ? `<a href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">Llamar</a>` : '');
+// Días que faltan para el primer día del evento
+function cuenta(e) {
+  if (!e.fecha) return '';
+  const d = Math.round((new Date(e.fecha + 'T12:00') - new Date(hoy() + 'T12:00')) / 864e5);
+  if (d > 1) return `Faltan ${d} días`;
+  if (d === 1) return 'Es mañana';
+  return d > -e.dias ? '¡Es hoy!' : 'Ya pasó';
+}
+// Pendientes: los automáticos se marcan solos según los datos
+function pendientes(e) {
+  const b = pactadas(e), m = e.marcas || {};
+  return [
+    ['Cotizar al menos 3 empresas', new Set(e.cotizaciones.map(c => c.empresa.toLowerCase())).size >= 3],
+    ['Presentar a los ancianos', !!m.ancianos, 'ancianos'],
+    ['Pactar el transporte', b.length > 0],
+    ['Confirmar apoyo de contabilidad', !!m.apoyo, 'apoyo'],
+    ['Crear las paradas', e.paradas.length > 0],
+    ['Completar chofer, placa y emergencia', b.length > 0 && b.every(c => c.chofer && c.telChofer && c.placa && c.emergencia)],
+    ['Pagar al transportista', b.length > 0 && b.every(c => adelantado(c) >= c.precio)],
+    ['Enviar el aviso de viaje', !!m.aviso, 'aviso'],
+    ['Entregar el informe final', !!m.informe, 'informe'],
+    ...(e.tareas || []).map(t => [t.texto, t.lista, 't:' + t.id]),
+  ];
+}
+const mapa = lugar => `https://waze.com/ul?q=${encodeURIComponent(lugar)}&navigate=yes`;
+const ubicacion = p => (/^https?:\/\//i.test(p.ubicacion || '') ? p.ubicacion : p.ubicacion ? mapa(p.ubicacion) : '');
+
 // ---- Guardado e historial ----
 function registrar(texto, evento = ev()) {
   db.historial.unshift({ t: new Date().toISOString(), ev: evento?.id || '', quien: modo ? modo.nombre : 'Admin', texto });
