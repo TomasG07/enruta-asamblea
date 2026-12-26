@@ -71,38 +71,10 @@ function tarjeta(e, abre = false) {
   <span class="corte"></span>
   <span class="datos">${pactadas(e).length
     ? dato('Pasaje', col(pasaje(e))) + dato('Campos', `${camposDe(e)} / ${capacidad(e)}`) + dato('Cubierto', pct + '%')
-    : dato('Transporte', 'Por definir') + dato('Cotizaciones', e.cotizaciones.length)}${icono('bus', 32)}</span>`;
+    : dato('Transporte', 'Por definir') + dato('Cotizaciones', e.cotizaciones.length)}${icono('bus', 32)}</span>${capacidad(e) ? asientos(e) : ''}`;
   return abre ? btn(dentro, 'abrir', e.id, `evento ${e.tipo}`) : `<article class="evento ${e.tipo}">${dentro}</article>`;
 }
 
-vistas.resumen = e => {
-  const buses = pactadas(e), tarde = atrasados(e), espera = e.hermanos.filter(h => h.espera).length;
-  const f = falta(e);
-  const perdido = suma(activos(e), h => gratis(e, h.campos) * (e.porDia ? h.dias.length : 1) * pasaje(e) + (h.descuento || 0));
-  const libres = capacidad(e) - camposDe(e);
-  const lista = pendientes(e), hechas = lista.filter(t => t[1]).length;
-  return `${tarjeta(e)}<div class="card">Encargado: <b>${esc(encargadoDe(e) || 'sin asignar')}</b> ${esc(e.telEncargado)} ${llamar(e.telEncargado)}</div><div class="card" id="clima" hidden></div>${btn('Modo viaje', 'modoViaje')}
-  <details class="card" data-d="pendientes" ${vista.abierto ? 'open' : ''}><summary><b>Pendientes: ${hechas} de ${lista.length}</b></summary>
-  ${lista.map(([t, ok, k]) => (k && !modo ? btn(`${ok ? '✅' : '⬜'} ${esc(t)}`, 'marcar', k, 'item') : `<div class="item">${ok ? '✅' : '⬜'} ${esc(t)}</div>`)).join('')}
-  ${btn('+ Pendiente propio', 'tarea', '', 'sec')}</details>
-  ${btn('Compartir resumen por WhatsApp', 'resumenWa', '', 'sec')}
-  ${libres < 0 ? `<div class="card falta">Hay ${-libres} campos más que la capacidad.</div>` : ''}
-  ${buses.length ? `<div class="card">Transporte ${col(costo(e))}<br>Apoyo ${col(e.apoyo)}<br>Cobrado ${col(cobrado(e))}<br>
-  <span class="${f > 0 ? 'falta' : 'ok'}">${f > 0 ? 'Falta ' + col(f) : 'Cubierto. Sobra ' + col(-f)}</span>
-  ${perdido ? `<div class="sub">Promociones y descuentos: ${col(perdido)}</div>` : ''}
-  ${capacidad(e) && pasaje(e) * capacidad(e) * factorDias(e) - perdido < costo(e) - e.apoyo ? '<div class="falta">Con este pasaje y estas promociones no se cubre el transporte aun con el bus lleno.</div>' : ''}</div>` : ''}
-  ${tarde.length ? `<div class="card"><b class="falta">${tarde.length} atrasado(s)</b><br>${tarde.map(h => esc(h.nombre) + ' · ' + col(debe(e, h))).join('<br>')}</div>` : ''}
-  ${espera ? `<div class="card parcial">${espera} en lista de espera</div>` : ''}
-  ${buses.map((c, i) => `<div class="card"><b>Bus ${i + 1}: ${esc(c.empresa)}</b><div class="sub">${camposDe(e, c.id)} de ${c.capacidad} campos</div>
-    Propietario: ${esc(c.contacto)} ${llamar(c.tel)}<br>Chofer: ${esc(c.chofer || 'pendiente')} ${esc(c.telChofer)} ${llamar(c.telChofer)}<br>Emergencia: ${esc(c.emergencia || 'pendiente')}<br>Placa: ${esc(c.placa || 'pendiente')}<br>
-    Pagado al transportista ${col(adelantado(c))} · <b>resta ${col(c.precio - adelantado(c))}</b>
-    ${c.limitePago ? `<div class="${hoy() > c.limitePago && adelantado(c) < c.precio ? 'falta' : 'sub'}">Fecha límite: ${esc(c.limitePago)}</div>` : ''}
-    ${(c.adelantos || []).map(a => `<div class="sub">${esc(a.fecha)} ${col(a.monto)} ${esc(a.metodo)} ${a.foto ? btn('Ver comprobante', 'foto', a.foto, 'mini') : ''}</div>`).join('')}
-    ${e.asientos ? btn('Ver asientos', 'asientos', c.id) : ''}${btn('Acuerdo (PDF o WhatsApp)', 'acuerdo', c.id, 'sec')}${btn('Datos del viaje', 'viaje', c.id, 'sec')}${btn('+ Adelanto', 'adelanto', c.id, 'sec')}</div>`).join('')}
-  <div class="card">${Array.from({ length: e.dias }, (_, i) => `<b>${esc(fechaDia(e, i + 1))}</b><br>Salida: ${esc(e.agenda[i]?.salida)}<br>Regreso: ${esc(e.agenda[i]?.regreso)}`).join('<br>')}</div>
-  ${btn('Aviso de viaje por WhatsApp', 'avisos', '', 'sec')}${btn('Informes, lista para imprimir y Excel', 'informes')}
-  ${btn('Recordatorios al calendario', 'recordatorios', '', 'sec')}${btn('Editar evento', 'editar', '', 'sec')}${btn('Duplicar evento', 'duplicar', e.id, 'sec')}${btn('Borrar evento', 'borrarEvento', '', 'sec')}`;
-};
 on('marcar', k => {
   const e = ev();
   if (k.startsWith('t:')) { const t = e.tareas.find(t => t.id === k.slice(2)); t.lista = !t.lista; }

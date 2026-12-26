@@ -47,28 +47,28 @@ app.addEventListener('change', s => { if (s.target.id === 'apartar') { apartarPa
 function dibujarPase(e, h) {
   const lienzo = document.createElement('canvas'); lienzo.width = 900; lienzo.height = 1400;
   const x = lienzo.getContext('2d');
-    const papel = { circuito: '#e8b7bf', regional: '#f7ece6', otro: '#f0d3b8' }[e.tipo];
+    const papel = { circuito: '#b7cdf0', regional: '#eef3fb', otro: '#f0d3b8' }[e.tipo];
     x.fillStyle = papel; x.fillRect(0, 0, 900, 1400);
-  x.fillStyle = '#1a0b10';
+  x.fillStyle = '#0b1220';
   for (const lado of [0, 900]) { x.beginPath(); x.arc(lado, 400, 30, 0, Math.PI * 2); x.fill(); }
-  const texto = (t, y, px, color = '#3a0b18', peso = 700) => {
+  const texto = (t, y, px, color = '#0e1c36', peso = 700) => {
     x.fillStyle = color;
     do x.font = `${peso} ${px}px system-ui,sans-serif`; while (x.measureText(t).width > 780 && --px > 18);
     x.fillText(t, 60, y);
   };
   const parada = e.paradas.find(p => p.id === h.parada), bus = pactadas(e).find(c => c.id === h.bus) || (pactadas(e).length === 1 ? pactadas(e)[0] : null);
-  texto('EnRuta · PASE DE ABORDAR', 100, 34, '#8c1c38');
-  texto(tipoDe(e).toUpperCase(), 190, 34, '#8c1c38');
-  texto(e.nombre, 275, 72, '#3a0b18', 900);
-  texto(`${fechaDia(e, 1)}${e.lugar ? ' · ' + e.lugar : ''}`, 340, 36, '#8c1c38', 400);
-  x.strokeStyle = '#8c1c3880'; x.lineWidth = 4; x.setLineDash([16, 14]); x.beginPath(); x.moveTo(40, 400); x.lineTo(860, 400); x.stroke();
+  texto('EnRuta · PASE DE ABORDAR', 100, 34, '#1f4e96');
+  texto(tipoDe(e).toUpperCase(), 190, 34, '#1f4e96');
+  texto(e.nombre, 275, 72, '#0e1c36', 900);
+  texto(`${fechaDia(e, 1)}${e.lugar ? ' · ' + e.lugar : ''}`, 340, 36, '#1f4e96', 400);
+  x.strokeStyle = '#1f4e9680'; x.lineWidth = 4; x.setLineDash([16, 14]); x.beginPath(); x.moveTo(40, 400); x.lineTo(860, 400); x.stroke();
   const debePlata = debe(e, h);
   [['PASAJERO', h.nombre], ['CAMPOS', String(h.campos)], ['PARADA', parada ? `${parada.nombre}${parada.hora ? ' · ' + parada.hora : ''}` : 'Por confirmar'],
     ['SALIDA', e.agenda[0]?.salida || 'Por confirmar'], ['BUS', bus ? `${bus.empresa}${bus.placa ? ' · placa ' + bus.placa : ''}` : 'Por confirmar'],
     ['PAGO', debePlata > 0 ? 'Pendiente ' + col(debePlata) : 'Al día']].forEach(([k, v], i) => {
-    texto(k, 480 + i * 140, 28, '#8c1c38'); texto(v, 535 + i * 140, 48);
+    texto(k, 480 + i * 140, 28, '#1f4e96'); texto(v, 535 + i * 140, 48);
   });
-  texto('¡Buen viaje! Presentá este pase al subir.', 1350, 32, '#8c1c38', 400);
+  texto('¡Buen viaje! Presentá este pase al subir.', 1350, 32, '#1f4e96', 400);
   return lienzo;
 }
 let pase = null;

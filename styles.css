@@ -1,5 +1,7 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--texto:#f7ece6;--tenue:#b9a0a7;--fondo:#1a0b10;--card:#26121a;--linea:#43222d;--campo:#1f0e15;--boton:#321822;--botonTexto:#f5dbe0;--barraNav:#1a0b10;--acento:#f08ca0;--acento2:#e8b96b;--anillo:#f08ca0;--b1:#8c1c38}
+:root{color-scheme:dark;--texto:#eef3fb;--tenue:#8b98ae;--fondo:#0b1220;--card:#eef3fb;--linea:#22304a;--campo:#111b2e;--boton:#16233b;--botonTexto:#b7cdf0;--barraNav:#0b1220;--acento:#86b0f5;--acento2:#86b0f5;--anillo:#86b0f5;--b1:#1f4e96}
+.card{color-scheme:light;color:#0e1c36;--texto:#0e1c36;--tenue:#4a5a75;--linea:#0e1c3622;--campo:#fff;--boton:#dbe6f8;--botonTexto:#12305f;--acento:#1f4e96;--acento2:#1f4e96}
+.card .ok{color:#1f6b45}.card .parcial,.card.parcial{color:#8a5a00}.card .falta,.card.falta{color:#b8472f}
 html{background:var(--fondo)}
 body{margin:0;background:var(--fondo);min-height:100vh;color:var(--texto);font:16px/1.45 system-ui,sans-serif}
 main{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));animation:entra .25s ease}
@@ -24,7 +26,7 @@ input[type=checkbox]{display:inline;width:20px;min-height:20px;margin:0 6px 0 0;
 .ok{color:#4ade80;font-weight:700}.parcial{color:#fbbf24;font-weight:700}.falta{color:#fb7185;font-weight:700}
 .carrusel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}.carrusel>*{flex:0 0 100%;scroll-snap-align:center}
 .carrusel img{width:100%;height:230px;object-fit:cover;border-radius:16px}
-.barra{height:9px;background:#ffffff1f;border-radius:9px;margin:10px 0 6px;overflow:hidden}.barra div{height:9px;background:var(--acento);border-radius:9px}
+.barra{height:9px;background:#8b98ae44;border-radius:9px;margin:10px 0 6px;overflow:hidden}.barra div{height:9px;background:var(--acento);border-radius:9px}
 button small{display:block;font-weight:400;font-size:13px;margin-top:2px}
 button.mini{display:inline-block;width:auto;min-height:36px;margin:4px 0 4px 8px;padding:4px 10px;font-size:13px;background:var(--boton);border-color:var(--linea);color:var(--botonTexto)}
 .tachado{text-decoration:line-through;opacity:.55}
@@ -46,17 +48,32 @@ summary{cursor:pointer;min-height:32px}.item{display:block;text-align:left;margi
 @media print{:root{color-scheme:light;--texto:#111;--tenue:#444;--linea:#ccc;--card:#fff}.noimp,nav{display:none!important}body{background:#fff}main{max-width:none;padding:0;animation:none}.scroll{overflow:visible}.carrusel{display:block;overflow:visible}.carrusel img{height:160px;width:auto}.card{break-inside:avoid;box-shadow:none}}
 .viaje h2{font-size:30px;margin:6px 0}.viaje button,.viaje .btn{min-height:64px;font-size:19px}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
-.evento,button.evento{--papel:#e8b7bf;display:flex;flex-direction:column;gap:6px;width:100%;margin:14px 0;padding:18px 20px;border:0;border-radius:18px;background:var(--papel);color:#3a0b18;text-align:left;font:400 14px/1.4 system-ui,sans-serif;overflow:hidden}
-.evento.regional{--papel:#f7ece6}.evento.otro{--papel:#f0d3b8}
-.evento .arriba{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:#7a1430}
+.evento,button.evento{--papel:#b7cdf0;display:flex;flex-direction:column;gap:6px;width:100%;margin:14px 0;padding:18px 20px;border:0;border-radius:18px;background:var(--papel);color:#0e1c36;text-align:left;font:400 14px/1.4 system-ui,sans-serif;overflow:hidden}
+.evento.regional{--papel:#eef3fb}.evento.otro{--papel:#d6e4fa}
+.evento .arriba{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:#1f4e96}
 .evento .tipo{text-transform:uppercase;letter-spacing:1.5px;font-weight:800}
 .evento .tema{font-size:28px;font-weight:800;line-height:1.1;letter-spacing:-.5px;overflow-wrap:anywhere}
-.evento .corte{position:relative;margin:8px -20px;border-top:2px dashed #8c1c3866}
+.evento .corte{position:relative;margin:8px -20px;border-top:2px dashed #1f4e9666}
 .evento .corte::before,.evento .corte::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--fondo)}
 .evento .corte::before{left:-11px}.evento .corte::after{right:-11px}
-.evento .datos{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#8c1c38}
-.evento .datos span{display:flex;flex-direction:column;color:#3a0b18}.evento .datos small{font-size:11px;text-transform:uppercase;color:#6e4a52}.evento .datos b{font-size:18px;white-space:nowrap}
+.evento .datos{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#1f4e96}
+.evento .datos span{display:flex;flex-direction:column;color:#0e1c36}.evento .datos small{font-size:11px;text-transform:uppercase;color:#4a5a75}.evento .datos b{font-size:18px;white-space:nowrap}
 nav button i svg{display:inline-block;vertical-align:middle}nav button.activo{color:var(--acento)}
 .firma{margin-top:48px;border-top:1px solid var(--texto);padding-top:4px;font-size:13px}
 .card p{overflow-wrap:anywhere;white-space:pre-line}
 @media print{html,body{background:#fff}}
+.barra-arriba{display:flex;justify-content:space-between;align-items:center}
+button.enlace{width:auto;min-height:40px;margin:0;padding:4px 0;background:none;border:0;color:var(--acento)}button.puntos{font-size:28px;padding:0 6px}
+.grandote{font-size:22px;white-space:nowrap}.enorme{font-size:34px;font-weight:800}
+nav button.activo{background:none;color:var(--acento)}
+.asientos{display:block;width:100%;color:#0e1c36}.asientos.vacio{font-weight:700}
+.asientos .rotulo{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.asientos .carro{display:flex;gap:10px;border:2px solid #1f4e9655;border-radius:22px 10px 10px 22px;padding:8px 10px}
+.asientos .volante{width:16px;height:16px;align-self:center;flex:none;border:3px solid #1f4e96;border-radius:50%}
+.asientos .filas{flex:1;display:grid;grid-template-rows:12px 12px 6px 12px 12px;gap:3px}
+.asientos i{border-radius:4px 2px 2px 4px;background:#0e1c3618}.asientos i.o{background:#1f4e96}
+@property --p{syntax:"<integer>";inherits:false;initial-value:0}
+.asientos .pct{counter-reset:n var(--p)}.asientos .pct::after{content:counter(n) "%"}
+.asientos.anima i.o{animation:llena .35s ease-out both}.asientos.anima .pct{animation:sube 2s linear}
+@keyframes llena{from{background:#0e1c3618;transform:scale(.6)}70%{transform:scale(1.15)}}
+@keyframes sube{from{--p:0}}

@@ -136,7 +136,8 @@ vistas.hermanos = e => {
   return (pasaje(e) ? '' : '<div class="card parcial">Pactá una cotización o escribí el pasaje en el evento para calcular saldos.</div>') +
   (pasaje(e) ? btn('Cobrar uno por uno', 'cobrar', '', 'sec') : '') +
   `<input id="buscar" type="search" placeholder="Buscar por nombre" value="${esc(vista.buscar)}">` +
-  lista.map(h => {
+  `<div class="chips">${[['', 'Todas'], ['deben', 'Deben'], ['dia', 'Al día']].map(([k, t]) => btn(t, 'quien', k, k === (vista.quien || '') ? '' : 'sec')).join('')}</div>` +
+  lista.filter(h => !vista.quien || (vista.quien === 'deben') === (debe(e, h) > 0)).map(h => {
     const d = debe(e, h), [estado, clase] = estadoDe(e, h), tarde = atrasados(e).includes(h);
     const parada = e.paradas.find(p => p.id === h.parada);
     return `<div class="card persona" data-n="${esc(h.nombre.toLowerCase())}"><div class="fila"><b>${esc(h.nombre)} · ${h.campos} campo(s)</b><span class="${clase}">${estado}</span></div>
