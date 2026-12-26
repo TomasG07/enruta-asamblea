@@ -1,5 +1,6 @@
 // Sincronización con tu servidor. Sin servidor configurado la app funciona igual que antes.
 const Sync = (() => {
+  const SERVIDOR = 'https://enruta-sync.tgomezgarro.workers.dev';
   let cfg = null, base = null, ocupado = false, espera = 0;
   try { cfg = JSON.parse(localStorage.getItem('enruta-servidor')); } catch {}
   const guardarCfg = () => cfg ? localStorage.setItem('enruta-servidor', JSON.stringify(cfg)) : localStorage.removeItem('enruta-servidor');
@@ -36,7 +37,7 @@ const Sync = (() => {
   async function pedir(cambios, desde) {
     const r = await fetch(cfg.url + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: cfg.pin, desde, cambios }) });
     if (r.status === 401 || r.status === 429) {
-      cfg.parado = r.status === 401 ? 'PIN incorrecto. Conectá de nuevo.' : 'Bloqueado por intentos fallidos. Esperá 15 minutos y conectá de nuevo.';
+      cfg.parado = r.status === 401 ? 'PIN incorrecto. Ponelo otra vez.' : 'Bloqueado por intentos fallidos. Esperá 15 minutos y poné el PIN otra vez.';
       guardarCfg();
       throw new Error(cfg.parado);
     }
@@ -100,23 +101,19 @@ const Sync = (() => {
   return {
     pronto, reiniciar,
     estado: () => cfg,
-    async conectar(url, pin) { cfg = { url: url.replace(/\/+$/, ''), pin }; guardarCfg(); await reiniciar(); },
-    desconectar() { cfg = null; guardarCfg(); },
+    async conectar(pin) { cfg = { url: SERVIDOR, pin }; guardarCfg(); await reiniciar(); },
   };
 })();
 
+// Solo aparece si falta el PIN o el servidor lo rechazó; conectado y bien, no se muestra nada
 const panelServidor = () => {
   const c = Sync.estado();
-  return `<h2>Servidor</h2><div class="card">${c ? `${esc(c.url)}<br>${esc(c.parado || c.error || (c.ultima ? 'Sincronizado: ' + c.ultima : 'Conectando…'))}` : 'Sin conectar. Los datos quedan solo en este teléfono.'}</div>
-  ${btn(c ? 'Conectar de nuevo' : 'Conectar al servidor', 'conectar', '', 'sec')}${c ? btn('Desconectar', 'desconectar', '', 'sec') : ''}`;
+  if (c && !c.parado) return '';
+  return `<h2>Sincronización</h2><div class="card">${c ? esc(c.parado) : 'Poné el PIN para compartir los datos con tus otros equipos.'}</div>${btn('Poner PIN', 'conectar', '', 'sec')}`;
 };
-on('conectar', () => form('Conectar al servidor', [
-  ['url', 'Dirección (https://…)', 'text', Sync.estado()?.url || ''], ['pin', 'PIN', 'password'],
-], async f => {
-  const url = txt(f, 'url'), pin = txt(f, 'pin');
-  if (!/^(https:\/\/|http:\/\/127\.0\.0\.1[:/])/.test(url)) return aviso('La dirección debe empezar con https://');
+on('conectar', () => form('PIN de sincronización', [['pin', 'PIN', 'password']], async f => {
+  const pin = txt(f, 'pin');
   if (!pin) return aviso('Falta el PIN');
-  await Sync.conectar(url, pin);
+  await Sync.conectar(pin);
   Sync.pronto();
 }));
-on('desconectar', () => { if (confirm('¿Dejar de sincronizar en este teléfono? Los datos se quedan aquí.')) { Sync.desconectar(); render(); } });
