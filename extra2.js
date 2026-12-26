@@ -14,6 +14,7 @@ on('directorio', () => {
   const e = ev(), ya = new Set(e.hermanos.map(h => clave(h.nombre)));
   const libres = db.familias.filter(x => !ya.has(clave(x.nombre))).sort(porNombre);
   app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Agregar del directorio</h1><div class="sub">Marcá quiénes van. Entran para todos los días; parada y bus los ajustás después.</div>
+  ${libres.length > 1 ? btn('Marcar todas', 'marcarTodas', '', 'sec') : ''}
   ${libres.map(x => `<label class="card"><input type="checkbox" name="fam" value="${esc(x.id)}">${esc(x.nombre)} · ${x.campos || 1} campo(s)</label>`).join('') || '<div class="card">Todas las familias del directorio ya están en este evento.</div>'}
   ${libres.length ? btn('Agregar marcadas', 'agregarFamilias') : ''}`;
   scrollTo(0, 0);
@@ -33,10 +34,18 @@ on('agregarFamilias', () => {
   if (espera) alert(`${espera} quedaron en lista de espera por falta de cupo.`);
 });
 on('familias', () => {
-  app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Directorio de familias</h1>
+  app.innerHTML = `${btn('‹ Volver', 'volver', '', 'sec')}<h1>Directorio de familias</h1>${btn('Pegar una lista', 'pegarLista')}
   ${[...db.familias].sort(porNombre).map(x => `<div class="card fila"><span><b>${esc(x.nombre)}</b><div class="sub">${x.campos || 1} campo(s) ${esc(x.tel)}</div></span>${btn('Quitar', 'quitarFamilia', x.id, 'sec')}</div>`).join('') || '<div class="card">Se llena solo al apuntar familias en un evento.</div>'}`;
   scrollTo(0, 0);
 });
+on('pegarLista', () => form('Pegar una lista', [['lista', 'Un nombre por línea', 'textarea']], f => {
+  const lineas = String(f.get('lista') || '').split('\n').map(l => l.trim()).filter(Boolean);
+  for (const linea of lineas) {
+    const [, nombre, campos] = linea.match(/^(.*?)(?:\s*[,:]\s*(\d{1,2}))?$/);
+    if (!db.familias.some(x => clave(x.nombre) === clave(nombre))) alDirectorio(db, { nombre, campos: Number(campos) || 1 });
+  }
+}, 'Si es familia, poné cuántos campos después de una coma. Los repetidos no se duplican.'));
+on('marcarTodas', () => app.querySelectorAll('[name=fam]').forEach(i => (i.checked = true)));
 on('quitarFamilia', async id => {
   if (!confirm('¿Quitar del directorio? Los eventos no cambian.')) return;
   db.familias = db.familias.filter(x => x.id !== id); await guardar(); acciones.familias();

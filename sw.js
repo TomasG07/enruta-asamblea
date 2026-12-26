@@ -1,6 +1,6 @@
 // Primero la red; sin señal usa la copia guardada.
-const C = 'enruta-v17';
-const FILES = ['./', 'index.html', 'styles.css?v=17', 'store.js?v=17', 'core.js?v=17', 'eventos.js?v=17', 'pagos.js?v=17', 'viaje.js?v=17', 'app.js?v=17', 'mapa.js?v=17', 'extras.js?v=17', 'mas.js?v=17', 'extra2.js?v=17', 'paradas.js?v=17', 'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const C = 'enruta-v18';
+const FILES = ['./', 'index.html', 'styles.css?v=18', 'store.js?v=18', 'core.js?v=18', 'eventos.js?v=18', 'pagos.js?v=18', 'viaje.js?v=18', 'app.js?v=18', 'mapa.js?v=18', 'extras.js?v=18', 'mas.js?v=18', 'extra2.js?v=18', 'paradas.js?v=18', 'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES))));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
