@@ -14,6 +14,7 @@ vistas.resumen = e => {
   const libres = capacidad(e) - camposDe(e);
   const lista = pendientes(e), hechas = lista.filter(t => t[1]).length;
   return `<div class="card">${asientos(e)}</div>
+  ${modo ? '' : btn(e.cotizaciones.length ? `Cotizaciones (${e.cotizaciones.length}) ›` : '+ Subir cotizaciones ›', 'tab', 'cotizaciones', pactadas(e).length ? 'sec' : '')}
   ${pactadas(e).length ? `<div class="card fila"><span><b>${f > 0 ? 'Falta por recoger' : 'Cubierto, sobra'}</b><div class="sub">de ${col(costo(e) - e.apoyo)}</div></span><b class="grandote ${f > 0 ? 'falta' : 'ok'}">${col(Math.abs(f))}</b></div>` : ''}
   <div class="card" id="clima" hidden></div>
   ${libres < 0 && capacidad(e) ? `<div class="card falta">Hay ${-libres} campos más que la capacidad.</div>` : ''}
