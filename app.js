@@ -50,6 +50,10 @@ app.addEventListener('click', s => {
 });
 app.addEventListener('input', s => { if (s.target.id === 'buscar') { vista.buscar = s.target.value; filtrar(); } });
 
-Store.load().then(d => { db = normalizar(d); render(); })
+// Marca las pantallas principales: solo ahí se aplican cambios que llegan del servidor
+const dibujar = render;
+render = () => { dibujar(); app.insertAdjacentHTML('beforeend', '<i id="principal" hidden></i>'); };
+
+Store.load().then(d => { db = normalizar(d); render(); Sync.pronto(); })
   .catch(() => { app.textContent = 'No se pudo abrir el almacenamiento. Si estás en modo privado, abrí la app en una ventana normal.'; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

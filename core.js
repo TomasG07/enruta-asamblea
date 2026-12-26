@@ -103,7 +103,7 @@ function registrar(texto, evento = ev()) {
   db.historial.length = Math.min(db.historial.length, 1000);
 }
 async function guardar() {
-  try { await Store.save(db); return true; }
+  try { await Store.save(db); Sync.pronto(); return true; }
   catch { alert('No se pudo guardar en este equipo. Liberá espacio e intentá de nuevo.'); return false; }
 }
 async function cambio(texto, evento) { if (texto) registrar(texto, evento); await guardar(); render(); }

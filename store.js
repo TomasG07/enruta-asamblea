@@ -37,5 +37,6 @@ const Store = (() => {
     },
     copias: async () => (await keys()).filter(x => x.startsWith('copia-')).sort().reverse(),
     copia: get,
+    poner: put,
   };
 })();
